@@ -7286,7 +7286,7 @@ Observe que ela não pode ser desativada depois.</translation>
         <location line="+8"/>
         <source>Unavailable</source>
         <extracomment>Matrix presence status for a user who is away.</extracomment>
-        <translation>Indisponível</translation>
+        <translation>Ausente</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -11135,7 +11135,7 @@ Você pode deixar de ignorar mais tarde pelo perfil do usuário ou via Configura
         <source>Controls your &lt;a href="%1"&gt;Presence&lt;/a&gt; status on the Matrix network.
 Automatic is either 'online' or 'unavailable' (after 5 minutes of inactivity).</source>
         <translation>Controla seu status de &lt;a href="%1"&gt;Presença&lt;/a&gt; na rede Matrix.
-Automático é 'online' ou 'indisponível' (após 5 minutos de inatividade).</translation>
+Automático é 'online' ou 'ausente' (após 5 minutos de inatividade).</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -11655,7 +11655,7 @@ Automático é 'online' ou 'indisponível' (após 5 minutos de inatividade).</tr
         <location line="-10"/>
         <location line="+11"/>
         <source>Always unavailable</source>
-        <translation>Sempre indisponível</translation>
+        <translation>Sempre ausente</translation>
     </message>
     <message>
         <location line="-10"/>

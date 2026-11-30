@@ -9206,7 +9206,7 @@ Parece agradável aos olhos e incrivelmente rápido! 🚀</translation>
     <message>
         <location line="+2"/>
         <source>If you're feeling overwhelmed, consider disabling some of these noisy events here globally, or per-room (in Room Settings).</source>
-        <translation>Se estiver sobrecarregado, considere desativar alguns desses eventos ruidosos aqui globalmente, ou por sala (em Configurações da Sala).</translation>
+        <translation>Se houver muitos eventos na linha do tempo, desative alguns deles aqui para todas as salas ou nas configurações de uma sala.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -13266,7 +13266,7 @@ Automático é 'online' ou 'ausente' (após 5 minutos de inatividade).</translat
     <message>
         <location line="+1"/>
         <source>Noisy events</source>
-        <translation>Eventos sonoros</translation>
+        <translation>Excesso de eventos</translation>
     </message>
     <message>
         <location filename="../../qml/pages/settings/AccountTab.qml" line="-1406"/>

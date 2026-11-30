@@ -6641,13 +6641,13 @@ Os backups de chaves anteriores no servidor não são removidos automaticamente.
         <location filename="../../qml/dialogs/room/tabs/RoomInfoPreferencesTab.qml" line="+66"/>
         <location line="+388"/>
         <source>OpenAI Realtime (streaming)</source>
-        <translation>OpenAI Realtime (streaming)</translation>
+        <translation>OpenAI em tempo real</translation>
     </message>
     <message>
         <location line="-387"/>
         <location line="+386"/>
         <source>OpenAI Batch (one-shot)</source>
-        <translation>OpenAI Batch (one-shot)</translation>
+        <translation>OpenAI em lote (envio único)</translation>
     </message>
     <message>
         <location line="-375"/>
@@ -10173,12 +10173,12 @@ Parece agradável aos olhos e incrivelmente rápido! 🚀</translation>
     <message>
         <location line="+12"/>
         <source>OpenAI Batch (one-shot)</source>
-        <translation>OpenAI Batch (one-shot)</translation>
+        <translation>OpenAI em lote (envio único)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OpenAI Realtime (streaming)</source>
-        <translation>OpenAI Realtime (streaming)</translation>
+        <translation>OpenAI em tempo real</translation>
     </message>
     <message>
         <location line="+13"/>

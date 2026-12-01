@@ -270,6 +270,25 @@ runs:
           exit 1
         fi
 
+        # macOS (TCC) silently refuses microphone and camera access to an
+        # app whose Info.plist lacks these usage descriptions: no prompt
+        # is shown and Element Call gets no audio/video. Read them from
+        # the shipped bundle so a template regression fails the build.
+        echo "::group::Info.plist usage descriptions"
+        info_plist="$mount_point/komai.app/Contents/Info.plist"
+        for key in NSMicrophoneUsageDescription NSCameraUsageDescription; do
+          if ! value="$(/usr/bin/plutil -extract "$key" raw -expect string "$info_plist")"; then
+            echo "::error::${key} is missing or not a string in komai.app/Contents/Info.plist"
+            exit 1
+          fi
+          if [[ -z "${value//[[:space:]]/}" ]]; then
+            echo "::error::${key} is empty in komai.app/Contents/Info.plist"
+            exit 1
+          fi
+          echo "${key}: ${value}"
+        done
+        echo "::endgroup::"
+
         echo "::group::codesign --verify --deep --strict"
         codesign --verify --deep --strict --verbose=2 "$mount_point/komai.app"
         echo "::endgroup::"

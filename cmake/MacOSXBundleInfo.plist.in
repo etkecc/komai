@@ -34,6 +34,10 @@
     <string>NSApplication</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Komai uses the microphone so other participants can hear you in voice and video calls.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Komai uses the camera so other participants can see you in video calls.</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>

@@ -740,24 +740,24 @@
     <message>
         <location line="+47"/>
         <source>Knock on room</source>
-        <translation>Bater na sala</translation>
+        <translation>Solicitar entrada</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>You failed to join %1. You can try to knock so that others can invite you in. Do you want to do so?
 You may optionally provide a reason for others to accept your knock:</source>
-        <translation>Você não conseguiu entrar em% 1. Você pode tentar bater para que outros possam convidá-lo a entrar. Você quer fazer isso?
-Você pode, opcionalmente, fornecer um motivo para que outras pessoas aceitem sua batida:</translation>
+        <translation>Você não conseguiu entrar em %1. Deseja solicitar entrada para que alguém possa convidar você?
+Se quiser, informe um motivo para ajudar quem for avaliar sua solicitação:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Do you really want to knock on %1? You may optionally provide a reason for others to accept your knock:</source>
-        <translation>Você realmente quer bater em %1? Você pode, opcionalmente, fornecer um motivo para que outras pessoas aceitem sua batida:</translation>
+        <translation>Deseja solicitar entrada em %1? Se quiser, informe um motivo para ajudar quem for avaliar sua solicitação:</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Failed to knock room: %1</source>
-        <translation>Falha ao bater na sala: %1</translation>
+        <translation>Falha ao solicitar entrada na sala: %1</translation>
     </message>
     <message>
         <location line="+62"/>

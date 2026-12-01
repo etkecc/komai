@@ -62,6 +62,8 @@ just build
 
 - `macdeployqt`'s default strip + ad-hoc codesign passes run automatically during `just build`. To suppress them (for example, when the host toolchain's `strip` doesn't understand modern Mach-O load commands, or when the codesign step runs in a sandbox that can't reach `/usr/bin/codesign`), set `-DKOMAI_DEPLOY_TOOL_OPTIONS=-no-strip;-no-codesign` and handle stripping / signing explicitly after install.
 - The Snap, Flatpak, and AppImage helpers in `etc/packaging/` don't apply on macOS.
+- `cmake/MacOSXBundleInfo.plist.in` must keep `NSMicrophoneUsageDescription` and `NSCameraUsageDescription`. Without the first, macOS denies microphone access without asking and other call participants can't hear you; without the second, the camera is denied and they can't see your video. The release DMG smoke test fails if either key is missing, not a string, or empty.
+- macOS stores microphone and camera permissions together with the app's code-signing requirement. A new ad-hoc signed build may not satisfy the requirement saved for the previous one, so after an update macOS may ask for these permissions again.
 
 ## What's likely to go wrong
 

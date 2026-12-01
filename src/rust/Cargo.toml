@@ -76,7 +76,7 @@ http-body-util = "0.1"
 futures-util = "0.3"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Pipes"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Pipes"] }
 
 [build-dependencies]
 cxx-build = "1"

@@ -660,6 +660,7 @@ ColumnLayout {
 
                     function updateStableThumbSize() { return roomListShellSupport.updateStableThumbSize(); }
                     function updateLastScroll() { return roomListShellSupport.updateLastScroll(); }
+                    function scrollByPage(direction) { return roomListShellSupport.handlePageScroll(direction); }
                     function updateBottomPin() { return roomListShellSupport.updateBottomPin(); }
                     function maybeScrollToBottom(force) { return roomListShellSupport.maybeScrollToBottom(force); }
                     function isNearLiveEdge() { return roomViewportSupport.isNearLiveEdge(); }

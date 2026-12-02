@@ -17,9 +17,7 @@ Item {
         onActivated: {
             if (!chatList)
                 return;
-            chatList.keepPinnedToBottom = false;
-            chatList.contentY = chatList.contentY - chatList.height * 0.9;
-            chatList.returnToBounds();
+            chatList.scrollByPage(-1);
         }
     }
     Shortcut {
@@ -29,9 +27,7 @@ Item {
         onActivated: {
             if (!chatList)
                 return;
-            chatList.keepPinnedToBottom = false;
-            chatList.contentY = chatList.contentY + chatList.height * 0.9;
-            chatList.returnToBounds();
+            chatList.scrollByPage(1);
         }
     }
     Shortcut {

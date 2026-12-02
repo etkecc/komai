@@ -154,6 +154,64 @@ QtObject {
         support.updateStableThumbSize();
     }
 
+    // Page Up / Page Down.  Scrolls by most of a viewport and keeps the
+    // pin state in step the way the wheel does, so reaching the top
+    // triggers back-pagination and reaching the bottom re-pins to the
+    // live edge.
+    function handlePageScroll(direction) {
+        if (!timelineList)
+            return;
+
+        const range = Math.max(0, timelineList.contentHeight - timelineList.height);
+        if (range <= 0)
+            return;
+
+        // Unpin before moving: landing on the top edge fires
+        // atYBeginningChanged synchronously from the contentY assignment,
+        // and handleAtYBeginningChanged only paginates when userUnpinned
+        // is already set.
+        if (direction < 0)
+            markUserScrolledAway();
+
+        const wasAtTop = timelineList.atYBeginning;
+        const proposedContentY = timelineList.contentY + direction * timelineList.height * 0.9;
+        const minY = timelineList.originY;
+        const maxY = timelineList.originY + range;
+        timelineList.contentY = Math.max(minY, Math.min(maxY, proposedContentY));
+        support.updateLastScroll();
+
+        // The user is scrolling; stop re-anchoring resets on a previous
+        // event-jump target.
+        rootItem.jumpAnchorEventId = "";
+
+        if (timelineList.isNearLiveEdge()) {
+            timelineList.keepPinnedToBottom = true;
+            timelineList.userUnpinned = false;
+        } else {
+            markUserScrolledAway();
+        }
+        support.updateStableThumbSize();
+
+        // Already at the top, so contentY did not move and atYBeginningChanged
+        // will not fire.  Re-run the trigger: a previous page may have grown
+        // the model without adding visible rows (e.g. collapsed thread
+        // replies).  Its count latch still allows only one request per page.
+        if (direction < 0 && wasAtTop && timelineList.atYBeginning)
+            handleAtYBeginningChanged();
+    }
+
+    function markUserScrolledAway() {
+        timelineList.keepPinnedToBottom = false;
+        timelineList.userUnpinned = true;
+        if (rootItem.initialBottomPinPending)
+            rootItem.initialBottomPinPending = false;
+        if (rootItem.initialTimelineBufferPending)
+            rootItem.initialTimelineBufferPending = false;
+        if (rootItem.deferredInitialBufferTopUpPending)
+            rootItem.deferredInitialBufferTopUpPending = false;
+        rootItem.deferredBufferCheckQueued = false;
+    }
+
     function handleWheelRotation(rotation) {
         if (!timelineList)
             return;

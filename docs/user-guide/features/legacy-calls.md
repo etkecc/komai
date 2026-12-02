@@ -58,9 +58,8 @@ This was already partly broken in upstream Nheko and we have not fully untangled
 
 Komai supports Element Call as a separate, parallel system from the legacy stack
 above (it does not use GStreamer). It is enabled by default, and the call button
-in any room's composer offers it. Element Call requires a homeserver with a
-MatrixRTC backend (a LiveKit SFU plus `lk-jwt-service`, advertised via
-`.well-known`); a homeserver without one cannot connect a call.
+in any room's composer offers it. Element Call requires a homeserver
+configured for MatrixRTC calling with LiveKit.
 
 For how to use it, see the [📹 Element Call guide](element-call.md). For the
 technical design (the embedded web bundle, the native widget driver, the call

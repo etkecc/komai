@@ -11,9 +11,9 @@ It's on by default, and separate from the older [📞 legacy 1:1 calls](legacy-c
 
 See a [🖼️ Screenshot of an Element Call group call in Komai](../screenshots/element-call.webp).
 
-> **Needs server support.** Calls only work if your homeserver runs a MatrixRTC
-> backend (a LiveKit server plus `lk-jwt-service`). Without one, the call screen
-> loads but never connects. See [Why won't a call connect?](#why-wont-a-call-connect).
+> **Needs server support.** Element Call requires a homeserver configured for
+> MatrixRTC calling with LiveKit. Without it, the call screen loads but never
+> connects. See [Why won't a call connect?](#why-wont-a-call-connect).
 
 ## Starting or joining a call
 
@@ -104,11 +104,10 @@ call connects without media encryption. For an encrypted call, use an encrypted 
 
 ### Why won't a call connect?
 
-Almost always, the homeserver has no MatrixRTC backend. Element Call needs a LiveKit
-server and `lk-jwt-service` (advertised in `.well-known`); these are part of the
-server, not Komai. If the screen loads but never connects, ask your homeserver
-administrator. etke.cc and setups that follow the Element Call deployment guide
-include it.
+A missing or misconfigured MatrixRTC backend can keep a call from connecting. This
+is part of the server, not Komai. If the call screen opens but the call won't
+connect, ask your homeserver administrator to check the MatrixRTC setup. etke.cc
+and setups that follow the Element Call deployment guide include it.
 
 ### My microphone or camera is wrong
 

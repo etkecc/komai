@@ -4903,7 +4903,7 @@ Verifique para desbloquear mensagens criptografadas.</translation>
     <message>
         <location line="+2"/>
         <source>Remove other users</source>
-        <translation>Remover outros usuários</translation>
+        <translation>Expulsar outros usuários</translation>
     </message>
     <message>
         <location line="+2"/>

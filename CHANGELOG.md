@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.02.0
+
+- 🐛 Fix: on macOS, Komai can use the microphone and camera in calls. Thanks to [@rebaseandpanic](https://github.com/rebaseandpanic) for [PR #370](https://github.com/etkecc/komai/pull/370) ([de3e7a500](https://github.com/etkecc/komai/commit/de3e7a500)).
+- ✨ Feature: the bundled Element Call is updated to v0.29.0, and calls work with more homeserver call setups ([32722b41c](https://github.com/etkecc/komai/commit/32722b41c), [c01404b36](https://github.com/etkecc/komai/commit/c01404b36)).
+- 🐛 Fix: Page Up loads older messages when it reaches the top of the timeline, like the mouse wheel does ([41ce4af77](https://github.com/etkecc/komai/commit/41ce4af77)).
+- 🐛 Fix: the "All rooms" and app unread counts no longer include spaces themselves ([4fa35defa](https://github.com/etkecc/komai/commit/4fa35defa)).
+- 🐛 Fix: Brazilian Portuguese translation improvements. Thanks to [@jepharaujo](https://github.com/jepharaujo) for PRs [#366](https://github.com/etkecc/komai/pull/366), [#367](https://github.com/etkecc/komai/pull/367), [#368](https://github.com/etkecc/komai/pull/368), [#369](https://github.com/etkecc/komai/pull/369) and [#374](https://github.com/etkecc/komai/pull/374) ([6ddec7bc8](https://github.com/etkecc/komai/commit/6ddec7bc8), [b5e31694c](https://github.com/etkecc/komai/commit/b5e31694c), [68f2f7a83](https://github.com/etkecc/komai/commit/68f2f7a83), [ca7dce311](https://github.com/etkecc/komai/commit/ca7dce311), [de6766907](https://github.com/etkecc/komai/commit/de6766907)).
+- 🐛 Fix: Chinese translations tell "away" apart from "unavailable". Thanks to [@yucheng-du](https://github.com/yucheng-du) for [PR #365](https://github.com/etkecc/komai/pull/365) ([814b25a32](https://github.com/etkecc/komai/commit/814b25a32)).
+- 🐛 Fix: translations are more consistent across languages, including the "(Space)" label in search results, the away status and the **Pin** action ([1ade38a96](https://github.com/etkecc/komai/commit/1ade38a96), [71fcbbc89](https://github.com/etkecc/komai/commit/71fcbbc89), [9232a470c](https://github.com/etkecc/komai/commit/9232a470c), [54594240e](https://github.com/etkecc/komai/commit/54594240e), [ac20fda1b](https://github.com/etkecc/komai/commit/ac20fda1b), [fa7f524a3](https://github.com/etkecc/komai/commit/fa7f524a3), [0a318a9fa](https://github.com/etkecc/komai/commit/0a318a9fa)).
+- 🔧 Build: the Matrix SDK is updated to 0.20.0, Ruma to 0.18.0, and the Rust toolchain to 1.100.1 ([e0ed8527e](https://github.com/etkecc/komai/commit/e0ed8527e), [fd0eda900](https://github.com/etkecc/komai/commit/fd0eda900)).
+
 ## 2026.11.24.0
 
 - 🔒 Security: the vodozemac encryption library is updated to v0.11.2. Malformed keys no longer crash it, and it clears used secrets from memory more thoroughly (RUSTSEC-2026-0445, RUSTSEC-2026-0451, RUSTSEC-2026-0510) ([52c6c9df9](https://github.com/etkecc/komai/commit/52c6c9df9)).

@@ -18,8 +18,13 @@ ends up compiled into the binary, so only the build needs it present.
 ## Updating the pin
 
 Renovate proposes `version` bumps (npm `@element-hq/element-call-embedded`).
-When bumping, also update `sha256` to the new tarball's hash — `fetch.py`
-verifies it and prints the correct hash on mismatch.
+A fresh build rejects the new tarball if the lock still has the old SHA-256.
+
+1. With the new `version` in `sources.lock.yml`, run
+   `just element-call-update-lock` before merging the bump. The recipe refreshes
+   `sha256` and revalidates the extracted bundle.
+2. Once the recipe succeeds, commit the lockfile with both the new `version`
+   and `sha256` in the same change.
 
 ## Upstream
 

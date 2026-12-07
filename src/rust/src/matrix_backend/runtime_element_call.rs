@@ -67,6 +67,7 @@ fn element_call_required_permissions(own_user_id: &str, own_device_id: &str) -> 
             )),
             // Read and send encryption keys (to-device).
             Filter::ToDevice(ToDeviceEventFilter::new("io.element.call.encryption_keys".into())),
+            Filter::ToDevice(ToDeviceEventFilter::new("m.rtc.encryption_key".into())),
             // Legacy room-event encryption keys (kept until all MatrixRTC apps
             // support to-device encryption keys).
             Filter::MessageLike(MessageLikeEventFilter::WithType(
@@ -82,6 +83,8 @@ fn element_call_required_permissions(own_user_id: &str, own_device_id: &str) -> 
             Filter::MessageLike(MessageLikeEventFilter::WithType(
                 "org.matrix.msc4310.rtc.decline".into(),
             )),
+            // Stable MatrixRTC sticky membership events (MSC4143).
+            Filter::MessageLike(MessageLikeEventFilter::WithType("m.rtc.member".into())),
         ]
     };
 
@@ -92,6 +95,8 @@ fn element_call_required_permissions(own_user_id: &str, own_device_id: &str) -> 
         Filter::State(StateEventFilter::WithType("m.room.name".into())),
         // Detect leaving/kicked members during a call.
         Filter::State(StateEventFilter::WithType("m.room.member".into())),
+        // Distinguish participants from functional members when ringing.
+        Filter::State(StateEventFilter::WithType("io.element.functional_members".into())),
         // Decide whether to encrypt the call streams.
         Filter::State(StateEventFilter::WithType("m.room.encryption".into())),
         // Read the room version (version-specific auth rules, MSC3779).
@@ -158,6 +163,8 @@ impl CapabilitiesProvider for ElementCallCapabilitiesProvider {
         Capabilities {
             rtc_livekit_get_token: requested.rtc_livekit_get_token,
             rtc_livekit_delegate_delayed_leave: requested.rtc_livekit_delegate_delayed_leave,
+            send_sticky_event: requested.send_sticky_event,
+            receive_sticky_event: requested.receive_sticky_event,
             ..element_call_required_permissions(&self.user_id, &self.device_id)
         }
     }
@@ -609,6 +616,34 @@ fn finish_stopped(session_id: u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn grants_element_call_sticky_membership_and_key_capabilities() {
+        let provider = ElementCallCapabilitiesProvider {
+            user_id: "@alice:example.org".to_owned(),
+            device_id: "DEVICE".to_owned(),
+        };
+        let requested = Capabilities {
+            send_sticky_event: true,
+            receive_sticky_event: true,
+            ..Capabilities::default()
+        };
+        let approved = provider.acquire_capabilities(requested).await;
+        let advertised: Vec<String> =
+            serde_json::from_value(serde_json::to_value(approved).unwrap()).unwrap();
+
+        for capability in [
+            "org.matrix.msc4407.send.sticky_event",
+            "org.matrix.msc4407.receive.sticky_event",
+            "org.matrix.msc2762.send.event:m.rtc.member",
+            "org.matrix.msc2762.receive.event:m.rtc.member",
+            "org.matrix.msc3819.send.to_device:m.rtc.encryption_key",
+            "org.matrix.msc3819.receive.to_device:m.rtc.encryption_key",
+            "org.matrix.msc2762.receive.state_event:io.element.functional_members",
+        ] {
+            assert!(advertised.iter().any(|granted| granted == capability), "missing {capability}");
+        }
+    }
 
     /// The exact envelope matrix-sdk's widget driver emits for the handshake
     /// (mirrors its own `test_get_supported_api_versions`).

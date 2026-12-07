@@ -112,17 +112,14 @@ inside `generate_webview_url` completes; teardown is reported via
 `matrix_notify_element_call_widget_stopped`.
 
 **Capabilities are auto-approved, no prompt.** `ElementCallCapabilitiesProvider`
-ignores the requested set and returns `element_call_required_permissions(...)`
-verbatim, because Element Call is a trusted first-party widget. That permission
-set is ported from matrix-sdk-ffi's `get_element_call_required_permissions` but
-spelled with **string-literal event types** rather than ruma enum variants,
-because the RTC / call.member types (`org.matrix.msc4075.*`, `org.matrix.msc4310.*`,
-`org.matrix.msc3401.call.member`) live behind `unstable-msc*` ruma features Komai
-does not enable. The strings are the spec-correct on-the-wire identifiers. The set
-covers reading the MatrixRTC session state, sending the per-device call-member
-state event (across all of MSC3401/MSC3779/MSC4143's state-key shapes), to-device
-encryption keys, raise-hand reactions and redactions, and the MSC4075 notification
-plus MSC4310 decline.
+returns an allowlist based on matrix-sdk-ffi's
+`get_element_call_required_permissions`. It grants LiveKit token acquisition,
+delayed-leave delegation, and sending and receiving sticky events when the widget
+requests those capabilities. The event filters use on-the-wire event type strings.
+The allowlist covers per-device call membership state, sticky `m.rtc.member`
+events, the `io.element.functional_members` state used by ringing, legacy and
+stable to-device encryption keys, reactions and redactions, and the MSC4075
+notification and MSC4310 decline.
 
 The receive side of ringing lives separately in
 `src/rust/src/matrix_backend/runtime_rtc.rs`. It mirrors the legacy
@@ -191,10 +188,9 @@ notification) via `room.send_raw`.
 
   The SDK widget driver advertises MSC4533 and handles LiveKit token acquisition
   and delayed-leave delegation. Komai grants both capabilities when the bundled
-  widget requests them. Element Call supports `m.livekit` and routes URL-only
-  transports through these actions. Transports with `livekit_service_url`
-  continue to use Element Call's OpenID flow, including entries that also carry
-  a `url`.
+  widget requests them. Element Call prefers the client-server API for transports
+  with a `url`, including entries that also carry a `livekit_service_url` for the
+  OpenID fallback.
 
   Native mic/camera toggles send `io.element.device_mute` *to* the widget with only
   the changed field; the resulting fromWidget report is what actually flips the

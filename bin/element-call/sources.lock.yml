@@ -8,6 +8,6 @@ element_call_embedded:
   # update this custom `sha256` field on the free tier. Before merging a bump,
   # run `just element-call-update-lock` and wait for bundle validation to pass.
   # Include the new `version` and `sha256` together in the merged change.
-  version: "0.30.0"
+  version: "0.30.1"
   url: "https://registry.npmjs.org/@element-hq/element-call-embedded/-/element-call-embedded-{version}.tgz"
   sha256: "9226b3c7b674990e2d23ac7be644fd137cf6a228a24f206843b8bddc3d535042"

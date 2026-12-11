@@ -79,7 +79,7 @@ modules:
     sources:
       - disable-lfs: true
         disable-submodules: true
-        tag: 1.28.9
+        tag: 1.28.10
         type: git
         url: https://gitlab.freedesktop.org/gstreamer/gstreamer.git
     config-opts:

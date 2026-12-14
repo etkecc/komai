@@ -8870,7 +8870,7 @@ Parece agradável aos olhos e incrivelmente rápido! 🚀</translation>
     <message>
         <location line="+2"/>
         <source>%1 changed the room access rules to knock-to-join</source>
-        <translation>%1 alterou as regras de acesso à sala para bater para entrar</translation>
+        <translation>%1 alterou as regras de acesso à sala para o modo de solicitação de entrada</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -8890,7 +8890,7 @@ Parece agradável aos olhos e incrivelmente rápido! 🚀</translation>
     <message>
         <location line="+2"/>
         <source>%1 changed the room access rules to knock (restricted)</source>
-        <translation>%1 alterou as regras de acesso à sala para bater (restrito)</translation>
+        <translation>%1 alterou as regras de acesso à sala para o modo restrito com solicitação de entrada</translation>
     </message>
     <message>
         <location line="+2"/>

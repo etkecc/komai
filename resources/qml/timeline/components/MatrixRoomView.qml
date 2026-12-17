@@ -437,6 +437,7 @@ ColumnLayout {
     function shouldRouteTextKeyToComposer(event) { return interactionSupport.shouldRouteTextKeyToComposer(event); }
     function handleComposerTextKey(event) { return interactionSupport.handleComposerTextKey(event); }
     function appendText(text) { return interactionSupport.appendText(text); }
+    function prependQuote(quote) { return interactionSupport.prependQuote(quote); }
     function trySendMessage() { return interactionSupport.trySendMessage(); }
     function beginEdit(eventId, body, messageKind) { return interactionSupport.beginEdit(eventId, body, messageKind); }
     function openRemoveMessageDialog(eventId, transactionId) { return interactionSupport.openRemoveMessageDialog(eventId, transactionId); }

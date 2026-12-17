@@ -482,6 +482,8 @@ set(SRC_FILES
     src/timeline/Permissions.h
     src/timeline/PresenceEmitter.cpp
     src/timeline/PresenceEmitter.h
+    src/timeline/QuoteReply.cpp
+    src/timeline/QuoteReply.h
     src/timeline/Reaction.cpp
     src/timeline/Reaction.h
     src/timeline/RoomlistModel.cpp
@@ -1616,6 +1618,17 @@ if(BUILD_TESTING)
     )
     add_test(NAME komai_navigation_history_test COMMAND komai_navigation_history_test)
     komai_configure_test(komai_navigation_history_test "unit;timeline")
+
+    add_executable(komai_quote_reply_test
+        tests/QuoteReplyTest.cpp
+        src/timeline/QuoteReply.cpp
+    )
+    target_include_directories(komai_quote_reply_test PRIVATE src)
+    target_link_libraries(komai_quote_reply_test PRIVATE
+        Qt::Core
+    )
+    add_test(NAME komai_quote_reply_test COMMAND komai_quote_reply_test)
+    komai_configure_test(komai_quote_reply_test "unit;timeline")
 
     add_executable(komai_slash_commands_test
         tests/SlashCommandsTest.cpp

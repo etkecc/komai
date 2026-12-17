@@ -96,6 +96,13 @@ QtObject {
             && canSendText(messageModel, roomModel);
     }
 
+    // "Reply with quote" needs everything a plain reply needs plus a fragment
+    // with something visible in it to quote.
+    function canQuoteReply(messageModel, roomModel, quoteText) {
+        return String(quoteText || "").trim().length > 0
+            && canReply(messageModel, roomModel);
+    }
+
     function canThread(messageModel, roomModel) {
         return !!messageModel
             && !messageModel.isLocalEcho
@@ -267,6 +274,21 @@ QtObject {
         roomModel.reply = messageModel.eventId;
         TimelineManager.focusMessageInput();
         return true;
+    }
+
+    // Matrix replies always point at a whole event, so a quote reply is a
+    // plain reply on the event plus the fragment as a Markdown quote at the
+    // start of the composer. An existing draft is kept after the quote.
+    function applyQuoteReply(roomModel, messageModel, chatRoot, quoteText) {
+        if (!canQuoteReply(messageModel, roomModel, quoteText))
+            return false;
+        if (!chatRoot || typeof chatRoot.prependQuote !== "function")
+            return false;
+
+        const quote = Komai.quoteReplyMarkdown(quoteText);
+        if (!applyReply(roomModel, messageModel, chatRoot))
+            return false;
+        return chatRoot.prependQuote(quote);
     }
 
     function applyForward(chatRoot, roomModel, messageModel) {

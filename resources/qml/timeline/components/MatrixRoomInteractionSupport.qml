@@ -294,6 +294,10 @@ QtObject {
         return composerPane.composerInput ? composerPane.composerInput.appendText(text) : false;
     }
 
+    function prependQuote(quote) {
+        return composerPane.composerInput ? composerPane.composerInput.prependQuote(quote) : false;
+    }
+
     function setComposerText(text) {
         const normalized = String(text || "");
 

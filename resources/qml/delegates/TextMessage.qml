@@ -68,6 +68,19 @@ LitehtmlItem {
 
     property string copyText: selectedText.length > 0 ? selectedText : body
 
+    // The text selection the message context menu acts on, or null when
+    // nothing is selected. `quoteText` leaves hidden spoilers out.
+    function textSelection() {
+        if (selectedText.length === 0)
+            return null;
+        return {
+            "owner": litehtmlRoot,
+            "text": selectedText,
+            "quoteText": selectedVisibleText(),
+            "messageText": body
+        };
+    }
+
     html: searchQuery.length > 0 ? Komai.markSearchMatchesInHtml(formatted, searchQuery) : formatted
     perfRoomId: EventDelegateChooser.room ? String(EventDelegateChooser.room.roomId || "") : ""
     perfEventId: String(EventDelegateChooser.eventId || "")

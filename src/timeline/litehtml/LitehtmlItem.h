@@ -34,6 +34,12 @@ class LitehtmlItem : public QQuickItem
     Q_PROPERTY(QString perfRoomId READ perfRoomId WRITE setPerfRoomId)
     Q_PROPERTY(QString perfEventId READ perfEventId WRITE setPerfEventId)
     Q_PROPERTY(QString selectedText READ selectedText NOTIFY selectedTextChanged)
+    // Same meaning as TextEdit.persistentSelection: while true, losing active
+    // focus keeps the text selection instead of clearing it. A context menu
+    // acting on the selection sets it for as long as it is open, so the
+    // selection stays visible although the menu holds focus.
+    Q_PROPERTY(bool persistentSelection READ persistentSelection WRITE setPersistentSelection NOTIFY
+                 persistentSelectionChanged)
     Q_PROPERTY(qreal leftPadding READ leftPadding WRITE setLeftPadding NOTIFY leftPaddingChanged)
     Q_PROPERTY(
       qreal rightPadding READ rightPadding WRITE setRightPadding NOTIFY rightPaddingChanged)
@@ -79,6 +85,16 @@ public:
 
     QString selectedText() const { return m_selectedText; }
 
+    bool persistentSelection() const { return m_persistentSelection; }
+    void setPersistentSelection(bool persistent);
+
+    // Clears the text selection (same name as TextEdit.deselect()).
+    Q_INVOKABLE void deselect();
+    // The selected text as other people may see it: each hidden (not yet
+    // revealed) spoiler is replaced by an ellipsis. Empty when the selection
+    // holds nothing visible.
+    Q_INVOKABLE QString selectedVisibleText() const;
+
     qreal leftPadding() const { return m_leftPadding; }
     void setLeftPadding(qreal padding);
 
@@ -112,6 +128,7 @@ signals:
     void surfaceColorChanged();
     void fontChanged();
     void selectedTextChanged();
+    void persistentSelectionChanged();
     void leftPaddingChanged();
     void rightPaddingChanged();
     void compactChanged();
@@ -206,9 +223,10 @@ private:
     QColor m_surfaceColor;
     QFont m_font;
     QString m_selectedText;
-    qreal m_leftPadding  = 0;
-    qreal m_rightPadding = 0;
-    bool m_compact       = false;
+    bool m_persistentSelection = false;
+    qreal m_leftPadding        = 0;
+    qreal m_rightPadding       = 0;
+    bool m_compact             = false;
     // Top inset reserved for emoji glyph ink that overshoots the text-line
     // ascent (issue #78). Computed during relayout from the diff between
     // the emoji font's ascent at 1.4em and the text font's ascent.

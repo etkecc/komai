@@ -80,6 +80,21 @@ Item {
         ? persistentCaptionText.selectedText
         : body
 
+    // The caption selection the message context menu acts on, or null when
+    // nothing is selected. The caption is a plain TextEdit that renders
+    // spoilers unblurred, so nothing selected there is hidden from the reader.
+    function textSelection() {
+        const selected = persistentCaptionText.selectedText;
+        if (!showPersistentCaption || selected.length === 0)
+            return null;
+        return {
+            "owner": persistentCaptionText,
+            "text": selected,
+            "quoteText": selected,
+            "messageText": body
+        };
+    }
+
     property int metadataWidth
     property bool fitsMetadata: parent != null ? (parent.width - width) > metadataWidth + 4 : false
     readonly property bool perfDisableTimelineInteraction: TimelineManager.perfUiFlagEnabled("disable_timeline_interaction")

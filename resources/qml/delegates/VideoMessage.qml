@@ -38,6 +38,11 @@ Item {
     property int metadataWidth
     property bool fitsMetadata: parent != null ? ((parent.width - width) > metadataWidth + 4) : false
 
+    // The caption selection the message context menu acts on, or null.
+    function textSelection() {
+        return mediaCaption.textSelection();
+    }
+
     readonly property Loader activeLoader: isGifVideo ? gifLoader : regularLoader
     readonly property int captionSpacing: hasCaption ? Komai.paddingSmall : 0
 

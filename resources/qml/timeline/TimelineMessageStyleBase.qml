@@ -497,6 +497,14 @@ TimelineEvent {
         // open at the right-click site even when `QCursor::pos()` is unusable
         // (Wayland native popups have surfaced this with no-args `popup()`
         // mapping to (0,0) of the menu's parent).
+        //
+        // A text selection inside this message's body or caption is handed
+        // over too, so the menu can offer the actions for the fragment. Only
+        // this message's own selection counts: one in another message is
+        // cleared when the menu takes focus.
+        const selection = (main && typeof main.textSelection === "function")
+            ? main.textSelection()
+            : null;
         messageContextMenu.show(
             realEventId,
             threadId,
@@ -511,7 +519,8 @@ TimelineEvent {
             wrapper,
             roomModelOverride,
             transactionId,
-            anchorScenePos);
+            anchorScenePos,
+            selection);
     }
 
     function resolveReplyLink(replyDelegate, x, y, quoteLineWidth, replyHeaderHeight) {

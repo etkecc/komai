@@ -3006,7 +3006,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>Komai</name>
     <message>
-        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+706"/>
+        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+713"/>
         <location line="+122"/>
         <source>Profile name is required.</source>
         <translation>പ്രൊഫൈൽ നാമം ആവശ്യമാണ്.</translation>
@@ -3756,7 +3756,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MatrixRoomView</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+536"/>
+        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+537"/>
         <source>Settings...</source>
         <translation>ക്രമീകരണങ്ങൾ…</translation>
     </message>
@@ -4026,7 +4026,12 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MessageContextMenu</name>
     <message>
-        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+148"/>
+        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+200"/>
+        <source>Reply with &amp;quote</source>
+        <translation>&amp;ഉദ്ധരണിയോടെ മറുപടി നൽകുക</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>Repl&amp;y</source>
         <translation>മറു&amp;പടി</translation>
     </message>
@@ -4051,12 +4056,22 @@ If the problem persists, you can log out and sign in again, but this will delete
         <translation>&amp;ഫോർവേഡ്</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>&amp;Copy</source>
         <translation>&amp;പകർത്തുക</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+0"/>
+        <source>&amp;Copy selection</source>
+        <translation>തിരഞ്ഞെടുത്ത ഭാഗം &amp;പകർത്തുക</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy messa&amp;ge</source>
+        <translation>&amp;സന്ദേശം പകർത്തുക</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Copy formatted text</source>
         <translation>ഫോർമാറ്റ് ചെയ്ത ടെക്സ്റ്റ് പകർത്തുക</translation>
     </message>
@@ -4071,7 +4086,7 @@ If the problem persists, you can log out and sign in again, but this will delete
         <translation>ഇ&amp;വന്റിലേക്കുള്ള ലിങ്ക് പകർത്തുക</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Un&amp;pin</source>
         <translation>അൺ&amp;പിൻ</translation>
     </message>
@@ -4124,7 +4139,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MessageInput</name>
     <message>
-        <location filename="../../qml/composer/MessageInput.qml" line="+1130"/>
+        <location filename="../../qml/composer/MessageInput.qml" line="+1143"/>
         <source>Write a message, or press ↑ to select messages.</source>
         <translation>ഒരു സന്ദേശം എഴുതുക, അല്ലെങ്കിൽ സന്ദേശങ്ങൾ തിരഞ്ഞെടുക്കാൻ ↑ അമർത്തുക.</translation>
     </message>
@@ -9395,7 +9410,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 <context>
     <name>TextMessage</name>
     <message>
-        <location filename="../../qml/delegates/TextMessage.qml" line="+156"/>
+        <location filename="../../qml/delegates/TextMessage.qml" line="+169"/>
         <source>Copied</source>
         <translation>പകർത്തി</translation>
     </message>

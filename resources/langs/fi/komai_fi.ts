@@ -3010,7 +3010,7 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
 <context>
     <name>Komai</name>
     <message>
-        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+706"/>
+        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+713"/>
         <location line="+122"/>
         <source>Profile name is required.</source>
         <translation>Profiilin nimi on pakollinen.</translation>
@@ -3760,7 +3760,7 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
 <context>
     <name>MatrixRoomView</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+536"/>
+        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+537"/>
         <source>Settings...</source>
         <translation>Asetukset…</translation>
     </message>
@@ -4030,7 +4030,12 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
 <context>
     <name>MessageContextMenu</name>
     <message>
-        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+148"/>
+        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+200"/>
+        <source>Reply with &amp;quote</source>
+        <translation>Vastaa &amp;lainauksella</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>Repl&amp;y</source>
         <translation>Vast&amp;aa</translation>
     </message>
@@ -4055,12 +4060,22 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
         <translation>&amp;Välitä edelleen</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>&amp;Copy</source>
         <translation>&amp;Kopioi</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+0"/>
+        <source>&amp;Copy selection</source>
+        <translation>&amp;Kopioi valinta</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy messa&amp;ge</source>
+        <translation>Kopioi &amp;viesti</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Copy formatted text</source>
         <translation>Kopioi muotoiltu teksti</translation>
     </message>
@@ -4075,7 +4090,7 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
         <translation>Kopioi linkki tapah&amp;tumaan</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Un&amp;pin</source>
         <translation>Poista &amp;kiinnitys</translation>
     </message>
@@ -4128,7 +4143,7 @@ Voit antaa valinnaisen syyn muiden hyväksyäkseen koputuksesi:</translation>
 <context>
     <name>MessageInput</name>
     <message>
-        <location filename="../../qml/composer/MessageInput.qml" line="+1130"/>
+        <location filename="../../qml/composer/MessageInput.qml" line="+1143"/>
         <source>Write a message, or press ↑ to select messages.</source>
         <translation>Kirjoita viesti tai paina ↑ valitaksesi viestejä.</translation>
     </message>
@@ -9403,7 +9418,7 @@ Se on silmää miellyttävä ja uskomattoman nopea! 🚀</translation>
 <context>
     <name>TextMessage</name>
     <message>
-        <location filename="../../qml/delegates/TextMessage.qml" line="+156"/>
+        <location filename="../../qml/delegates/TextMessage.qml" line="+169"/>
         <source>Copied</source>
         <translation>Kopioitu</translation>
     </message>

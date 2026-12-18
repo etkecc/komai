@@ -213,6 +213,8 @@ public:
                                                  int rangeStart,
                                                  int rangeEnd,
                                                  const QString &replacement);
+    //! Markdown quote block for "Reply with quote": see timeline::quoteReplyMarkdown.
+    Q_INVOKABLE static QString quoteReplyMarkdown(const QString &fragment);
     Q_INVOKABLE QColor readableAccentTextColor(QColor accentColor, QColor backgroundColor) const;
     Q_INVOKABLE QString humanReadableFileSize(qulonglong bytes) const;
     Q_INVOKABLE QString fileTypeIconSource(const QString &mimeType) const;

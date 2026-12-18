@@ -3013,7 +3013,7 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
 <context>
     <name>Komai</name>
     <message>
-        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+706"/>
+        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+713"/>
         <location line="+122"/>
         <source>Profile name is required.</source>
         <translation>El nombre de perfil es obligatorio.</translation>
@@ -3763,7 +3763,7 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
 <context>
     <name>MatrixRoomView</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+536"/>
+        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+537"/>
         <source>Settings...</source>
         <translation>Configuración...</translation>
     </message>
@@ -4033,7 +4033,12 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
 <context>
     <name>MessageContextMenu</name>
     <message>
-        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+148"/>
+        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+200"/>
+        <source>Reply with &amp;quote</source>
+        <translation>Responder con &amp;cita</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>Repl&amp;y</source>
         <translation>Respon&amp;der</translation>
     </message>
@@ -4058,12 +4063,22 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
         <translation>&amp;Reenviar</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>&amp;Copy</source>
         <translation>&amp;Copiar</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+0"/>
+        <source>&amp;Copy selection</source>
+        <translation>Copiar &amp;selección</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy messa&amp;ge</source>
+        <translation>Copiar mensa&amp;je</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Copy formatted text</source>
         <translation>Copiar texto con formato</translation>
     </message>
@@ -4078,7 +4093,7 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
         <translation>Copiar enlace al eve&amp;nto</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Un&amp;pin</source>
         <translation>Des&amp;anclar</translation>
     </message>
@@ -4131,7 +4146,7 @@ Si el problema persiste, puedes cerrar sesión e iniciarla de nuevo, pero esto e
 <context>
     <name>MessageInput</name>
     <message>
-        <location filename="../../qml/composer/MessageInput.qml" line="+1130"/>
+        <location filename="../../qml/composer/MessageInput.qml" line="+1143"/>
         <source>Write a message, or press ↑ to select messages.</source>
         <translation>Escribe un mensaje o pulsa ↑ para seleccionar mensajes.</translation>
     </message>
@@ -9406,7 +9421,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 <context>
     <name>TextMessage</name>
     <message>
-        <location filename="../../qml/delegates/TextMessage.qml" line="+156"/>
+        <location filename="../../qml/delegates/TextMessage.qml" line="+169"/>
         <source>Copied</source>
         <translation>Copiado</translation>
     </message>

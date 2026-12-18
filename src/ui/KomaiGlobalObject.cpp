@@ -39,6 +39,7 @@
 #include "profile/Paths.h"
 #include "profile/ProfileManager.h"
 #include "settings/ui/facade/UserSettingsPage.h"
+#include "timeline/QuoteReply.h"
 #include "ui/MainWindow.h"
 #include "utils/MediaIcons.h"
 #include "utils/Utils.h"
@@ -630,6 +631,12 @@ Komai::composerReplaceRange(QQuickTextDocument *quickTextDocument,
     cursor.setPosition(start);
     cursor.setPosition(end, QTextCursor::KeepAnchor);
     cursor.insertText(replacement);
+}
+
+QString
+Komai::quoteReplyMarkdown(const QString &fragment)
+{
+    return timeline::quoteReplyMarkdown(fragment);
 }
 
 QString

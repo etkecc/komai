@@ -3005,7 +3005,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>Komai</name>
     <message>
-        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+706"/>
+        <location filename="../../../src/ui/KomaiGlobalObject.cpp" line="+713"/>
         <location line="+122"/>
         <source>Profile name is required.</source>
         <translation>需要設定檔名稱。</translation>
@@ -3754,7 +3754,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>MatrixRoomView</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+536"/>
+        <location filename="../../qml/timeline/components/MatrixRoomView.qml" line="+537"/>
         <source>Settings...</source>
         <translation>設定...</translation>
     </message>
@@ -4024,7 +4024,12 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>MessageContextMenu</name>
     <message>
-        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+148"/>
+        <location filename="../../qml/timeline/components/MessageContextMenu.qml" line="+200"/>
+        <source>Reply with &amp;quote</source>
+        <translation>引用回覆(&amp;Q)</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>Repl&amp;y</source>
         <translation>回覆(&amp;Y)</translation>
     </message>
@@ -4049,12 +4054,22 @@ You may optionally provide a reason for others to accept your knock:</source>
         <translation>轉傳(&amp;F)</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>&amp;Copy</source>
         <translation>&amp;複製</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+0"/>
+        <source>&amp;Copy selection</source>
+        <translation>複製選取內容(&amp;C)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy messa&amp;ge</source>
+        <translation>複製訊息(&amp;G)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Copy formatted text</source>
         <translation>複製格式化文字</translation>
     </message>
@@ -4069,7 +4084,7 @@ You may optionally provide a reason for others to accept your knock:</source>
         <translation>複製事件連結(&amp;N)</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Un&amp;pin</source>
         <translation>取消釘選(&amp;P)</translation>
     </message>
@@ -4122,7 +4137,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>MessageInput</name>
     <message>
-        <location filename="../../qml/composer/MessageInput.qml" line="+1130"/>
+        <location filename="../../qml/composer/MessageInput.qml" line="+1143"/>
         <source>Write a message, or press ↑ to select messages.</source>
         <translation>輸入訊息，或按 ↑ 選取訊息。</translation>
     </message>
@@ -9390,7 +9405,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 <context>
     <name>TextMessage</name>
     <message>
-        <location filename="../../qml/delegates/TextMessage.qml" line="+156"/>
+        <location filename="../../qml/delegates/TextMessage.qml" line="+169"/>
         <source>Copied</source>
         <translation>已複製</translation>
     </message>

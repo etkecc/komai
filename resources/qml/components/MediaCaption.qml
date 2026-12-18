@@ -34,6 +34,20 @@ TextEdit {
 
     onLinkActivated: (link) => Komai.openLink(link)
 
+    // The caption selection the message context menu acts on, or null when
+    // nothing is selected. Spoilers render unblurred in this TextEdit, so
+    // nothing selected here is hidden from the reader.
+    function textSelection() {
+        if (!visible || selectedText.length === 0)
+            return null;
+        return {
+            "owner": caption,
+            "text": selectedText,
+            "quoteText": selectedText,
+            "messageText": body
+        };
+    }
+
     HoverHandler {
         cursorShape: caption.hoveredLink.length > 0
             ? Qt.PointingHandCursor

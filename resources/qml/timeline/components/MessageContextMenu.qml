@@ -24,7 +24,19 @@ Menu {
     property bool isSender
     property bool isStateEvent
     property string link
+    // The whole message text ("Copy" / "Copy message").
     property string text
+    // A text selection inside this message that the menu acts on (see
+    // show()). `quoteText` is what "Reply with quote" may show to others:
+    // hidden spoilers are left out of it.
+    property string selectedText
+    property string quoteText
+    readonly property bool hasSelection: selectedText.length > 0
+    // The item holding the selection (the message body or a media caption).
+    // While the menu is open it keeps the selection although the menu has
+    // taken focus; see holdSelection()/releaseSelection().
+    property Item selectionOwner: null
+    property bool selectionOwnerWasPersistent: false
     property string threadId
     // Derived: true when this menu targets a local echo (no server event_id yet,
     // only a transaction id). Most actions (reply, edit, pin, ...) require a real
@@ -67,7 +79,39 @@ Menu {
         return lastClosedEventId === eventId_ && lastClosedAnchorItem === anchor_ && (Date.now() - lastClosedAtMs) <= closedReuseIgnoreMs;
     }
 
-    function show(eventId_, threadId_, eventType_, isSender_, isEncrypted_, isEditable_, isStateEvent_, link_, text_, showAt_, actionMessageModel_, actionRoomModel_, transactionId_, anchorScenePos_) {
+    // Opening the menu moves focus into it, which normally clears a text
+    // selection (both the litehtml message body and TextEdit captions drop it
+    // on focus loss). The owner is asked to keep it for as long as the menu is
+    // open, so the user still sees what the selection actions apply to.
+    function holdSelection(owner) {
+        selectionOwner = owner;
+        selectionOwnerWasPersistent = !!owner.persistentSelection;
+        owner.persistentSelection = true;
+    }
+
+    // Back to the usual rule once the menu is gone: the selection survives only
+    // if focus returned to its owner (Qt hands focus back to the previously
+    // focused item before `closed` is emitted). If an action or a click moved
+    // focus elsewhere, the selection is cleared as any focus loss clears it.
+    // `keepOwner` is the item the menu is about to hold again: its selection
+    // is the one being opened on, so it must not be cleared in between.
+    function releaseSelection(keepOwner) {
+        const owner = selectionOwner;
+        selectionOwner = null;
+        if (!owner)
+            return;
+
+        owner.persistentSelection = selectionOwnerWasPersistent;
+        if (!selectionOwnerWasPersistent && !owner.activeFocus && owner !== keepOwner)
+            owner.deselect();
+    }
+
+    // `selection_` is null or { owner, text, quoteText, messageText } from the
+    // message delegate's textSelection(): the text selected in this message.
+    function show(eventId_, threadId_, eventType_, isSender_, isEncrypted_, isEditable_, isStateEvent_, link_, text_, showAt_, actionMessageModel_, actionRoomModel_, transactionId_, anchorScenePos_, selection_) {
+        // Re-opened while still open: give the previous selection back first.
+        const newOwner = (selection_ && selection_.text && selection_.owner) ? selection_.owner : null;
+        releaseSelection(newOwner);
         eventId = eventId_;
         transactionId = transactionId_ || "";
         threadId = threadId_;
@@ -79,10 +123,17 @@ Menu {
         popupAnchorItem = showAt_ || null;
         actionMessageModel = actionMessageModel_ || null;
         actionRoomModel = actionRoomModel_ || null;
-        if (text_)
-            text = text_;
-        else
-            text = "";
+        if (selection_ && selection_.text) {
+            text = selection_.messageText || "";
+            selectedText = selection_.text;
+            quoteText = selection_.quoteText || "";
+            if (newOwner)
+                holdSelection(newOwner);
+        } else {
+            text = text_ || "";
+            selectedText = "";
+            quoteText = "";
+        }
         if (link_)
             link = link_;
         else
@@ -133,6 +184,7 @@ Menu {
         popupAnchorItem = null;
         actionMessageModel = null;
         actionRoomModel = null;
+        releaseSelection(null);
     }
 
     MessageActionSupport {
@@ -143,6 +195,28 @@ Menu {
         id: messageActionsFilter
 
         // --- Compose section ---
+        Component {
+            MenuItem {
+                text: qsTr("Reply with &quote")
+                icon.source: "qrc:/icons/icons/ui/text-quote.svg"
+                visible: messageContextMenuRoot.hasSelection
+                    && messageActionSupport.canQuoteReply(messageContextMenuRoot.effectiveMessageModel,
+                                                          messageContextMenuRoot.effectiveRoomModel,
+                                                          messageContextMenuRoot.quoteText)
+
+                onTriggered: {
+                    // The quote now lives in the composer; the highlighted
+                    // fragment has served its purpose.
+                    const owner = messageContextMenuRoot.selectionOwner;
+                    messageActionSupport.applyQuoteReply(messageContextMenuRoot.effectiveRoomModel,
+                                                         messageContextMenuRoot.effectiveMessageModel,
+                                                         messageContextMenuRoot.chatRoot,
+                                                         messageContextMenuRoot.quoteText);
+                    if (owner)
+                        owner.deselect();
+                }
+            }
+        }
         Component {
             MenuItem {
                 text: qsTr("Repl&y")
@@ -238,20 +312,35 @@ Menu {
         }
 
         // --- Clipboard section ---
+        // With a selection the first copy item copies just the fragment and
+        // says so; "Copy message" then still copies the whole text.
         Component {
             MenuItem {
-                text: qsTr("&Copy")
+                text: messageContextMenuRoot.hasSelection ? qsTr("&Copy selection") : qsTr("&Copy")
                 icon.source: "qrc:/icons/icons/ui/copy.svg"
-                visible: messageContextMenuRoot.text
+                visible: messageContextMenuRoot.hasSelection || messageContextMenuRoot.text
 
-                onTriggered: Clipboard.text = messageContextMenuRoot.text
+                onTriggered: Clipboard.text = messageContextMenuRoot.hasSelection
+                    ? messageContextMenuRoot.selectedText
+                    : messageContextMenuRoot.text
             }
         }
         Component {
             MenuItem {
+                text: qsTr("Copy messa&ge")
+                icon.source: "qrc:/icons/icons/ui/copy.svg"
+                visible: messageContextMenuRoot.hasSelection && messageContextMenuRoot.text
+
+                onTriggered: Clipboard.text = messageContextMenuRoot.text
+            }
+        }
+        // Copies the HTML of the whole message, which next to "Copy selection"
+        // would read as the formatted fragment; hidden while there is one.
+        Component {
+            MenuItem {
                 text: qsTr("Copy formatted text")
                 icon.source: "qrc:/icons/icons/ui/copy.svg"
-                visible: messageContextMenuRoot.hasFormattedBody
+                visible: messageContextMenuRoot.hasFormattedBody && !messageContextMenuRoot.hasSelection
 
                 onTriggered: Clipboard.text = messageContextMenuRoot.effectiveRoomModel.dataById(messageContextMenuRoot.eventId, Room.FormattedBody, "")
             }
@@ -280,6 +369,7 @@ Menu {
         Component {
             MenuSeparator {
                 visible: messageContextMenuRoot.text
+                    || messageContextMenuRoot.hasSelection
                     || messageContextMenuRoot.hasFormattedBody
                     || messageContextMenuRoot.link
                     || messageActionSupport.canCopyEventLink(messageContextMenuRoot.effectiveMessageModel, messageContextMenuRoot.effectiveRoomModel)

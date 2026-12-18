@@ -143,7 +143,7 @@ LitehtmlItem::LitehtmlItem(QQuickItem *parent)
         requestDocumentRebuild();
     });
     connect(this, &QQuickItem::activeFocusChanged, this, [this](bool hasFocus) {
-        if (!hasFocus) {
+        if (!hasFocus && !m_persistentSelection) {
             clearSelection();
             update();
         }
@@ -1292,6 +1292,36 @@ LitehtmlItem::clearSelection()
         m_selectedText.clear();
         emit selectedTextChanged();
     }
+}
+
+void
+LitehtmlItem::setPersistentSelection(bool persistent)
+{
+    if (m_persistentSelection == persistent)
+        return;
+    m_persistentSelection = persistent;
+    emit persistentSelectionChanged();
+}
+
+void
+LitehtmlItem::deselect()
+{
+    const bool hadSelection = m_selStart.isValid() || !m_selectedText.isEmpty();
+    clearSelection();
+    if (hadSelection)
+        update();
+}
+
+QString
+LitehtmlItem::selectedVisibleText() const
+{
+    const auto &runs = m_container->textRuns();
+    return timeline::litehtml::extractVisibleTextRange(runs, m_selStart, m_selEnd, [&](int i) {
+        // Same geometry the blur and the click-to-reveal use, so a run counts
+        // as hidden exactly when the reader sees it blurred.
+        const int spoilerIdx = spoilerIndexAt(runs[i].rect.center());
+        return spoilerIdx >= 0 && !m_revealedSpoilers.contains(spoilerIdx);
+    });
 }
 
 void

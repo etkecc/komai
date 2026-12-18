@@ -226,11 +226,21 @@ collectTextRuns(const std::shared_ptr<::litehtml::render_item> &root,
     collectRecurse(root, offset, fallbackFont, out, pending);
 }
 
+namespace {
+
+// Shared body of extractTextRange / extractVisibleTextRange. With no
+// `isHiddenRun`, every run is copied as is. With one, each maximal stretch of
+// hidden runs collapses into a single ellipsis, and `hasVisibleText` reports
+// whether anything other than whitespace was copied.
 QString
-extractTextRange(const QVector<TextRun> &runs,
-                 const SelectionPoint &start,
-                 const SelectionPoint &end)
+extractRange(const QVector<TextRun> &runs,
+             const SelectionPoint &start,
+             const SelectionPoint &end,
+             const std::function<bool(int)> &isHiddenRun,
+             bool *hasVisibleText)
 {
+    if (hasVisibleText)
+        *hasVisibleText = false;
     if (!start.isValid() || !end.isValid())
         return {};
     if (start.runIndex >= runs.size() || end.runIndex >= runs.size())
@@ -239,8 +249,15 @@ extractTextRange(const QVector<TextRun> &runs,
         return {};
 
     QString result;
+    bool inHiddenStretch = false;
     for (int i = start.runIndex; i <= end.runIndex; ++i) {
-        const auto &run = runs[i];
+        const auto &run   = runs[i];
+        const bool hidden = isHiddenRun && isHiddenRun(i);
+
+        // The stretch already has its ellipsis; the separators between its
+        // runs would only pad it out.
+        if (hidden && inHiddenStretch)
+            continue;
 
         // Only logical separators are reproduced; soft wraps introduced by
         // layout contribute nothing, so a wrapped URL comes out in one piece.
@@ -257,18 +274,50 @@ extractTextRange(const QVector<TextRun> &runs,
         if (!run.prefix.isEmpty() && (i != start.runIndex || start.charOffset == 0))
             result += run.prefix;
 
-        if (i == start.runIndex && i == end.runIndex) {
-            result += run.text.mid(start.charOffset, end.charOffset - start.charOffset);
-        } else if (i == start.runIndex) {
-            result += run.text.mid(start.charOffset);
-        } else if (i == end.runIndex) {
-            result += run.text.left(end.charOffset);
-        } else {
-            result += run.text;
+        if (hidden) {
+            result += QChar(0x2026); // HORIZONTAL ELLIPSIS
+            inHiddenStretch = true;
+            continue;
         }
+        inHiddenStretch = false;
+
+        QString piece;
+        if (i == start.runIndex && i == end.runIndex) {
+            piece = run.text.mid(start.charOffset, end.charOffset - start.charOffset);
+        } else if (i == start.runIndex) {
+            piece = run.text.mid(start.charOffset);
+        } else if (i == end.runIndex) {
+            piece = run.text.left(end.charOffset);
+        } else {
+            piece = run.text;
+        }
+        if (hasVisibleText && !piece.trimmed().isEmpty())
+            *hasVisibleText = true;
+        result += piece;
     }
 
     return result;
+}
+
+} // namespace
+
+QString
+extractTextRange(const QVector<TextRun> &runs,
+                 const SelectionPoint &start,
+                 const SelectionPoint &end)
+{
+    return extractRange(runs, start, end, {}, nullptr);
+}
+
+QString
+extractVisibleTextRange(const QVector<TextRun> &runs,
+                        const SelectionPoint &start,
+                        const SelectionPoint &end,
+                        const std::function<bool(int runIndex)> &isHiddenRun)
+{
+    bool hasVisibleText = false;
+    QString text        = extractRange(runs, start, end, isHiddenRun, &hasVisibleText);
+    return hasVisibleText ? text : QString();
 }
 
 } // namespace timeline::litehtml

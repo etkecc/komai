@@ -96,4 +96,15 @@ extractTextRange(const QVector<TextRun> &runs,
                  const SelectionPoint &start,
                  const SelectionPoint &end);
 
+/// Like extractTextRange, but for text that will be shown to other people:
+/// every maximal stretch of runs for which `isHiddenRun(runIndex)` holds (a
+/// spoiler the reader has not revealed) is replaced by one ellipsis, so the
+/// result never carries what the reader could not see. Returns an empty
+/// string when nothing but hidden runs and whitespace was selected.
+QString
+extractVisibleTextRange(const QVector<TextRun> &runs,
+                        const SelectionPoint &start,
+                        const SelectionPoint &end,
+                        const std::function<bool(int runIndex)> &isHiddenRun);
+
 } // namespace timeline::litehtml

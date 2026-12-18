@@ -322,6 +322,37 @@ testPartialRangeRespectsCharOffsets()
     return expect(text == QStringLiteral("ello wor"), "partial selection honors char offsets");
 }
 
+// Text quoted to other people must not carry a spoiler the reader has not
+// revealed: each stretch of hidden runs becomes one ellipsis.
+bool
+testVisibleTextReplacesHiddenStretchWithEllipsis()
+{
+    const auto runs = renderRuns("<p>the secret plan is ready</p>", 800);
+    // Runs are ["the", " ", "secret", " ", "plan", " ", "is", " ", "ready"].
+    if (!expect(runs.size() == 9, "five words produce nine word and space runs"))
+        return false;
+
+    const auto hideSecretPlan = [](int i) { return i >= 2 && i <= 4; };
+    const SelectionPoint last{8, 5};
+
+    bool ok = true;
+    ok &= expect(timeline::litehtml::extractVisibleTextRange(runs, {0, 0}, last, hideSecretPlan) ==
+                   QStringLiteral("the \u2026 is ready"),
+                 "hidden words collapse into one ellipsis between the visible ones");
+    ok &= expect(timeline::litehtml::extractVisibleTextRange(
+                   runs, {0, 0}, last, [](int i) { return i == 2 || i == 6; }) ==
+                   QStringLiteral("the \u2026 plan \u2026 ready"),
+                 "separate hidden stretches get separate ellipses");
+    ok &= expect(timeline::litehtml::extractVisibleTextRange(runs, {2, 1}, {4, 2}, hideSecretPlan)
+                   .isEmpty(),
+                 "a selection of hidden text only yields nothing to quote");
+    ok &= expect(timeline::litehtml::extractVisibleTextRange(
+                   runs, {0, 0}, last, [](int) { return false; }) ==
+                   QStringLiteral("the secret plan is ready"),
+                 "with nothing hidden the text is copied as is");
+    return ok;
+}
+
 } // namespace
 
 int
@@ -342,6 +373,7 @@ main(int argc, char *argv[])
     ok &= testMarkdownTableHtmlIgnoresFormattingWhitespace();
     ok &= testPreWrapKeepsRealNewlinesOnly();
     ok &= testPartialRangeRespectsCharOffsets();
+    ok &= testVisibleTextReplacesHiddenStretchWithEllipsis();
 
     return ok ? 0 : 1;
 }

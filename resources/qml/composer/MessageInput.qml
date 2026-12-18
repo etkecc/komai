@@ -334,6 +334,19 @@ Rectangle {
         return true;
     }
 
+    // Puts a quote block in front of the draft without touching what is
+    // already typed, as one undo step, and leaves the cursor right after the
+    // quote so the reply is typed below it.
+    function prependQuote(quote) {
+        if (!quote)
+            return false;
+
+        Komai.composerReplaceRange(composerTextArea.textDocument, 0, 0, quote);
+        composerTextArea.cursorPosition = quote.length;
+        composerTextArea.forceActiveFocus();
+        return true;
+    }
+
     function replaceText(text) {
         const value = String(text || "");
         composerTextArea.text = value;

@@ -255,9 +255,21 @@ main world, after `qwebchannel.js`):
   own controls) and `Escape` (leave fullscreen) as fallbacks for when the webview
   holds keyboard focus.
 
-`bridgeUserScripts` also returns one unrelated injection: a small `<style>` that hides
-Element Call's own in-page fullscreen button (see
-[Fullscreen is OS-window, not DOM](#fullscreen-is-os-window-not-dom)).
+`bridgeUserScripts` also returns one unrelated injection: a small `<style>` with
+Komai's overrides of Element Call's own CSS:
+
+- it hides Element Call's in-page fullscreen button (see
+  [Fullscreen is OS-window, not DOM](#fullscreen-is-os-window-not-dom));
+- it caps Element Call's modal dialogs (Settings and the like) to the webview
+  height. Element Call sizes a desktop dialog at a fixed `max-block-size: 600px`
+  and centres it with `position: fixed` + `translate(-50%, -50%)`, which assumes
+  a full browser window. The in-room panel is usually shorter, so the dialog
+  overflowed past the top and bottom of the viewport with no way to scroll. With
+  the cap, the dialog's own body (`overflow: auto`) scrolls and its header stays
+  visible. The selector is `[role="dialog"][class*="_dialog_"]`: the class is a
+  CSS-module name whose hash changes between releases, so only its `_dialog_`
+  prefix is matched. `bin/element-call/fetch.py` fails the build on a version bump
+  that drops either marker.
 
 The host→widget direction is plain `runJavaScript("window.postMessage(...)")`
 driven from the session's `messageToWidget` signal.

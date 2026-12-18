@@ -218,10 +218,25 @@ ElementCallWebProfile::bridgeUserScripts() const
     // the selector stops matching, the button is an inert no-op (Chromium drops
     // its requestFullscreen call) -- never a regression to the dark backdrop. The
     // aria-label is a stable, untranslated literal in the bundle we pin.
-    static const auto kHideFullscreenButtonJs = QStringLiteral(R"JS(
+    //
+    // Fit Element Call's modal dialogs (Settings, ...) to the webview height.
+    // Element Call caps a dialog at a fixed max-block-size of 600px and centres it
+    // with position:fixed + translate(-50%,-50%), assuming a full browser window.
+    // Our in-room panel is usually shorter than that, so the dialog spilled past
+    // the top and bottom of the viewport (title and lower content cut off, no way
+    // to scroll to them). Capping it to the viewport lets the dialog's own body
+    // (overflow:auto, flex-shrinkable) scroll while its header stays visible.
+    // The class is a CSS-module name (_dialog_<hash>_<n>): only its "_dialog_"
+    // prefix is stable across releases, hence the substring match, narrowed by
+    // role="dialog" to the modal element itself. bin/element-call/fetch.py fails
+    // the build if a version bump drops that class.
+    static const auto kStyleOverridesJs = QStringLiteral(R"JS(
 (function () {
     var style = document.createElement('style');
-    style.textContent = 'button[aria-label="maximise"] { display: none !important; }';
+    style.textContent =
+        'button[aria-label="maximise"] { display: none !important; }\n' +
+        '[role="dialog"][class*="_dialog_"] {' +
+        ' max-block-size: min(600px, calc(100vh - 2 * var(--cpd-space-4x))) !important; }';
     (document.head || document.documentElement).appendChild(style);
 })();
 )JS");
@@ -245,17 +260,17 @@ ElementCallWebProfile::bridgeUserScripts() const
     bridge.setRunsOnSubFrames(false);
     bridge.setSourceCode(kBridgeJs);
 
-    QWebEngineScript hideFullscreenButton;
-    hideFullscreenButton.setName(QStringLiteral("komai-ec-hide-fullscreen-button"));
+    QWebEngineScript styleOverrides;
+    styleOverrides.setName(QStringLiteral("komai-ec-style-overrides"));
     // DocumentReady, not DocumentCreation: at creation the document is empty
     // (document.head / document.documentElement are null), so appending a <style>
-    // throws and never lands. By DOM-ready the head exists; the rule then hides the
-    // button whenever Element Call's React app renders it (CSS applies to matching
-    // elements regardless of when they are added).
-    hideFullscreenButton.setInjectionPoint(QWebEngineScript::DocumentReady);
-    hideFullscreenButton.setWorldId(QWebEngineScript::MainWorld);
-    hideFullscreenButton.setRunsOnSubFrames(false);
-    hideFullscreenButton.setSourceCode(kHideFullscreenButtonJs);
+    // throws and never lands. By DOM-ready the head exists; the rules then apply
+    // whenever Element Call's React app renders the matching elements (CSS applies
+    // to matching elements regardless of when they are added).
+    styleOverrides.setInjectionPoint(QWebEngineScript::DocumentReady);
+    styleOverrides.setWorldId(QWebEngineScript::MainWorld);
+    styleOverrides.setRunsOnSubFrames(false);
+    styleOverrides.setSourceCode(kStyleOverridesJs);
 
-    return {qwebchannel, bridge, hideFullscreenButton};
+    return {qwebchannel, bridge, styleOverrides};
 }

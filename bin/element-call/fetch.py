@@ -137,6 +137,43 @@ def _verify_fullscreen_button_marker(dist_dir: pathlib.Path) -> None:
     )
 
 
+# Element Call's Modal renders its desktop dialog with a CSS-module class named
+# `_dialog_<hash>_<n>` and role="dialog". Komai caps that dialog's height to the
+# webview with a [role="dialog"][class*="_dialog_"] selector.
+_DIALOG_CLASS_MARKER = re.compile(r"\._dialog_[A-Za-z0-9]+_\d+\b")
+_DIALOG_ROLE_MARKER = re.compile(r"role:\s*[`'\"]dialog[`'\"]")
+
+
+def _verify_dialog_markers(dist_dir: pathlib.Path) -> None:
+    """Fail the build if Element Call's modal dialogs can no longer be fitted.
+
+    Element Call caps a modal dialog at a fixed 600px and centres it in the
+    viewport, so in Komai's shorter in-room call panel the dialog overflowed
+    with no way to scroll. Komai caps it to the viewport with a CSS selector on
+    role="dialog" plus the `_dialog_` CSS-module class (see
+    src/voip/ElementCallWebProfile.cpp). If a future Element Call renames either,
+    the selector silently stops matching and dialogs overflow again. Catch that
+    here, at the (already explicit) version bump, instead.
+    """
+    has_class = any(
+        _DIALOG_CLASS_MARKER.search(css.read_text(encoding="utf-8", errors="replace"))
+        for css in dist_dir.rglob("*.css")
+    )
+    has_role = any(
+        _DIALOG_ROLE_MARKER.search(js.read_text(encoding="utf-8", errors="replace"))
+        for js in dist_dir.rglob("*.js")
+    )
+    if has_class and has_role:
+        return
+    raise SystemExit(
+        "error: Element Call's modal-dialog markers (CSS class `_dialog_` and "
+        'role "dialog") were not found in the bundle.\n'
+        "       Komai fits modal dialogs to the call panel by that selector "
+        "(src/voip/ElementCallWebProfile.cpp); if Element Call renamed them, update\n"
+        "       the CSS selector there AND this check."
+    )
+
+
 def _write_sha(lock_path: pathlib.Path, new_sha: str) -> None:
     """Rewrite the single sha256 line in the lock file, preserving everything else."""
     text = lock_path.read_text(encoding="utf-8")
@@ -161,9 +198,9 @@ def _extract_and_verify(
     """Extract package/dist/ into dist_dir atomically, verifying the bundle first.
 
     Extract into a temp dir then swap, so a half-extracted tree is never mistaken
-    for a complete one on the next run. The fullscreen-button marker check runs on
-    the fresh extract -- i.e. exactly on a version bump, when the marker is most
-    likely to have moved.
+    for a complete one on the next run. The fullscreen-button and modal-dialog
+    marker checks run on the fresh extract -- i.e. exactly on a version bump, when
+    the markers are most likely to have moved.
     """
     with tempfile.TemporaryDirectory(dir=version_dir) as tmp:
         tmp_dist = pathlib.Path(tmp) / "dist"
@@ -173,6 +210,7 @@ def _extract_and_verify(
                 f"error: {_TARBALL_DIST_PREFIX}index.html missing from {tarball.name}"
             )
         _verify_fullscreen_button_marker(tmp_dist)
+        _verify_dialog_markers(tmp_dist)
         if dist_dir.exists():
             shutil.rmtree(dist_dir)
         tmp_dist.replace(dist_dir)

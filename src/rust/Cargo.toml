@@ -56,9 +56,9 @@ ruma = { version = "0.18.0", features = ["unstable-msc4143"] }
 # relay, encrypted to-device, OpenID and MSC4157 delayed events, plus the EC
 # widget URL builder. It is always compiled (it has no QtWebEngine dependency);
 # only the C++/QML side is gated behind the ELEMENT_CALL CMake option.
-matrix-sdk = { version = "0.20.0", default-features = false, features = ["e2e-encryption", "automatic-room-key-forwarding", "sqlite", "bundled-sqlite", "markdown", "experimental-widgets", "unstable-msc4354"] }
-matrix-sdk-base = "0.20.0"
-matrix-sdk-ui = "0.20.0"
+matrix-sdk = { version = "0.21.0", default-features = false, features = ["e2e-encryption", "automatic-room-key-forwarding", "sqlite", "bundled-sqlite", "markdown", "experimental-widgets", "unstable-msc4354"] }
+matrix-sdk-base = "0.21.0"
+matrix-sdk-ui = "0.21.0"
 
 # TLS backend: rustls with aws-lc-rs as the crypto provider, enabled by
 # our reqwest `rustls` feature. Previously we forced native-tls (OpenSSL) to avoid

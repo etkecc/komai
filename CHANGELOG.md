@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026.12.18.0
+
+- 🔒 Security: the Matrix SDK is updated to 0.20.1, which fixes 4 critical flaws in verification. A malicious homeserver could get its own keys trusted when you verify with your recovery key, a QR code or emoji (GHSA-f7mj-mq4w-h54w, GHSA-45gv-27rj-p9hg, GHSA-847h-2gmw-xp5h, GHSA-88h7-52fr-r3r8) ([56b2781e7](https://github.com/etkecc/komai/commit/56b2781e7)).
+- ✨ Feature: select part of a message and right-click it to **Reply with quote**, or to **Copy selection** instead of the whole message. Thanks to [@rebaseandpanic](https://github.com/rebaseandpanic) for [PR #395](https://github.com/etkecc/komai/pull/395) ([8ba9d1830](https://github.com/etkecc/komai/commit/8ba9d1830), [5e8390378](https://github.com/etkecc/komai/commit/5e8390378)).
+- 🐛 Fix: Element Call's **Settings** and other dialogs fit the call panel and scroll, instead of being cut off. Thanks to [@rebaseandpanic](https://github.com/rebaseandpanic) for [PR #392](https://github.com/etkecc/komai/pull/392) ([f4631bf27](https://github.com/etkecc/komai/commit/f4631bf27)).
+- 🐛 Fix: clearer Brazilian Portuguese room access notices. Thanks to [@jepharaujo](https://github.com/jepharaujo) for [PR #390](https://github.com/etkecc/komai/pull/390) ([d5bd1c8fc](https://github.com/etkecc/komai/commit/d5bd1c8fc)).
+- 📦 Calls: the bundled Element Call is updated to v0.30.2. Calls work on more homeservers, and switching camera or microphone during a call is more reliable ([4bb65d38c](https://github.com/etkecc/komai/commit/4bb65d38c), [faa7d0cfa](https://github.com/etkecc/komai/commit/faa7d0cfa), [b170017b1](https://github.com/etkecc/komai/commit/b170017b1)).
+- 📦 Flatpak: the bundled GStreamer is updated to v1.28.10 ([d4c62cd49](https://github.com/etkecc/komai/commit/d4c62cd49)).
+- 🔧 Build: the Fluent UI System Icons set is updated to v1.1.348 ([d3d717e00](https://github.com/etkecc/komai/commit/d3d717e00)).
+- 🔧 Build: Rust dependencies are updated, including a security fix in serde_json ([d6a18facc](https://github.com/etkecc/komai/commit/d6a18facc), [e5e9b8498](https://github.com/etkecc/komai/commit/e5e9b8498), [3fcd9b465](https://github.com/etkecc/komai/commit/3fcd9b465), [d3c1d7420](https://github.com/etkecc/komai/commit/d3c1d7420), [0523fa960](https://github.com/etkecc/komai/commit/0523fa960), [0c0c866ba](https://github.com/etkecc/komai/commit/0c0c866ba)).
+
 ## 2026.12.02.0
 
 - 🐛 Fix: on macOS, Komai can use the microphone and camera in calls. Thanks to [@rebaseandpanic](https://github.com/rebaseandpanic) for [PR #370](https://github.com/etkecc/komai/pull/370) ([de3e7a500](https://github.com/etkecc/komai/commit/de3e7a500)).

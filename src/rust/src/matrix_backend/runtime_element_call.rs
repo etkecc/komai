@@ -26,10 +26,7 @@
 use super::*;
 
 use language_tags::LanguageTag;
-use matrix_sdk::ruma::api::{
-    FeatureFlag,
-    client::rtc::{RtcTransport, transports},
-};
+use matrix_sdk::ruma::api::client::rtc::RtcTransport;
 use matrix_sdk::widget::{
     Capabilities, CapabilitiesProvider, ClientProperties, EncryptionSystem, Filter,
     MessageLikeEventFilter, StateEventFilter, ToDeviceEventFilter, VirtualElementCallWidgetConfig,
@@ -552,21 +549,8 @@ async fn resolve_rtc_transports(
     session_id: u64,
     client: &Client,
 ) -> Result<Vec<RtcTransport>, String> {
-    let supports_stable_transports = client
-        .unstable_features()
-        .await
-        .is_ok_and(|features| features.contains(&FeatureFlag::Msc4143Stable));
-    let transports = if supports_stable_transports {
-        client
-            .send(transports::v1::Request::new())
-            .await
-            .map(|response| response.transports)
-    } else {
-        client.fetch_rtc_transports().await
-    };
-
-    match transports {
-        Ok(transports) if !transports.is_empty() => {
+    match client.fetch_rtc_transports().await {
+        Ok(Some(transports)) if !transports.is_empty() => {
             tracing::info!(
                 session_id,
                 count = transports.len(),
@@ -577,7 +561,7 @@ async fn resolve_rtc_transports(
         Ok(_) => {
             tracing::info!(
                 session_id,
-                "MSC4143 rtc/transports endpoint returned no transports; falling back to .well-known"
+                "MSC4143 rtc/transports discovery yielded no transports; falling back to .well-known"
             );
         }
         Err(e) => {

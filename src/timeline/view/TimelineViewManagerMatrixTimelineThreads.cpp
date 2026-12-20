@@ -403,3 +403,17 @@ TimelineViewManager::destroyAllThreadTimelineEntries()
     }
     matrixThreadTimelineEntries_.clear();
 }
+void
+TimelineViewManager::destroyThreadTimelineEntriesForRoom(const QString &roomId)
+{
+    for (auto it = matrixThreadTimelineEntries_.begin();
+         it != matrixThreadTimelineEntries_.end();) {
+        if (it.key().first != roomId) {
+            ++it;
+            continue;
+        }
+        if (it->model)
+            it->model->deleteLater();
+        it = matrixThreadTimelineEntries_.erase(it);
+    }
+}

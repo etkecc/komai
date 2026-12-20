@@ -602,7 +602,8 @@ private:
     // opened in this session. Switching back to a previously-viewed
     // thread rebinds QML to the cached model and shows its last snapshot
     // instantly; the re-subscribe then refreshes it in the background.
-    // Eviction happens on backend disconnect via clearCurrentMatrixTimeline.
+    // A room's entries go when the room leaves the timeline pool
+    // (releaseModelForRoom), all of them on backend disconnect.
     struct ThreadTimelineEntry
     {
         komai::MatrixTimelineModel *model = nullptr;
@@ -665,6 +666,7 @@ private:
     ThreadTimelineEntry *activeThreadTimelineEntry();
     const ThreadTimelineEntry *activeThreadTimelineEntry() const;
     void destroyAllThreadTimelineEntries();
+    void destroyThreadTimelineEntriesForRoom(const QString &roomId);
     bool setActiveMatrixEditState(const QString &eventId, const QString &messageKind);
     bool clearActiveMatrixEditState();
     void fetchActiveMatrixTimelineMediaToFile(const QString &itemId,

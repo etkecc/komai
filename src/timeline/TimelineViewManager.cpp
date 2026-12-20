@@ -327,6 +327,10 @@ TimelineViewManager::releaseModelForRoom(const QString &roomId)
     if (trimmed == activeMatrixTimelineRoomId_)
         return;
 
+    // The Rust side drops this room's thread subscriptions along with its
+    // timeline (stopRoomTimeline below), so the cached models go too.
+    destroyThreadTimelineEntriesForRoom(trimmed);
+
     auto it = perRoomModels_.find(trimmed);
     if (it == perRoomModels_.end())
         return;

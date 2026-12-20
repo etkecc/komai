@@ -171,6 +171,7 @@ Item {
     }
 
     function _poolEvictIfNeeded() {
+        var poolSize = Object.keys(_poolEntries).length;
         while (Object.keys(_poolEntries).length >= _poolMaxSize) {
             let evicted = false;
             for (let i = _poolLru.length - 1; i >= 0; i--) {
@@ -188,6 +189,8 @@ Item {
             if (!evicted)
                 break;
         }
+        if (poolSize !== Object.keys(_poolEntries).length)
+            _poolMemoryTrimTimer.restart();
     }
 
     function _poolRemove(roomId) {

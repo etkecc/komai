@@ -5,14 +5,13 @@
 
 #include "MxcMediaProxy.h"
 
-#include <QBuffer>
 #include <QCryptographicHash>
 #include <QDir>
-#include <QFile>
 #include <QFileInfo>
 #include <QMediaMetaData>
 #include <QMediaPlayer>
 #include <QPointer>
+#include <QSaveFile>
 #include <QUrl>
 
 #include <algorithm>
@@ -86,10 +85,17 @@ MxcMediaProxy::MxcMediaProxy(QObject *parent)
 
                 // When streaming via the proxy fails (e.g. upstream doesn't support Range,
                 // proxy returns 416, QMediaPlayer/FFmpeg can't recover), fall back to
-                // downloading the full file and playing from a local buffer. If there's
+                // downloading the full file and playing it from the media cache. If there's
                 // no fallback left, the error is terminal — stop the buffering spinner.
-                if (!fallBackToFullDownload())
+                if (!fallBackToFullDownload()) {
                     setBuffering(false);
+                    // A cache file that fails to open (e.g. purged meanwhile) must not
+                    // count as loaded, so the next attempt downloads it again.
+                    if (!localFile_.isEmpty()) {
+                        localFile_.clear();
+                        emit loadedChanged();
+                    }
+                }
             });
     connect(
       this, &MxcMediaProxy::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
@@ -242,12 +248,24 @@ MxcMediaProxy::releaseProxyUrl()
 }
 
 void
+MxcMediaProxy::playLocalFile(const QString &path)
+{
+    komai::logging::ui()->info("Playing media for event '{}' from the local disk cache",
+                               eventId_.toStdString());
+    setRecoveringFromStreamingFallback(false);
+    localFile_ = path;
+    setSource(QUrl::fromLocalFile(path));
+    emit loadedChanged();
+}
+
+void
 MxcMediaProxy::startDownload(bool onlyCached)
 {
     if (eventId_.isEmpty())
         return;
 
-    const auto roomId = roomContextRoomId(room_);
+    const auto generation = ++loadGeneration_;
+    const auto roomId     = roomContextRoomId(room_);
 
     QString mimeType = mimeTypeHint_.trimmed();
     if (mimeType.isEmpty())
@@ -279,33 +297,12 @@ MxcMediaProxy::startDownload(bool onlyCached)
 
     QDir().mkpath(filename.path());
 
-    QPointer<MxcMediaProxy> self = this;
-
-    auto processBuffer = [this, filename, self, suffix](QIODevice &device) {
-        if (!self)
-            return;
-
-        buffer.setData(device.readAll());
-        buffer.open(QIODevice::ReadOnly);
-        buffer.reset();
-
-        QTimer::singleShot(0, this, [this, filename] {
-            komai::logging::ui()->info(
-              "Playing buffer with size: {}, {}", buffer.bytesAvailable(), buffer.isOpen());
-            setRecoveringFromStreamingFallback(false);
-            this->setSourceDevice(&buffer, QUrl(filename.fileName()));
-            emit loadedChanged();
-        });
-    };
-
     if (filename.isReadable()) {
-        QFile f(filename.filePath());
-        if (f.open(QIODevice::ReadOnly)) {
-            komai::logging::ui()->info("Serving media for event '{}' from the local disk cache",
-                                       eventId_.toStdString());
-            processBuffer(f);
-            return;
-        }
+        QTimer::singleShot(0, this, [this, generation, path = filename.filePath()] {
+            if (loadGeneration_ == generation)
+                playLocalFile(path);
+        });
+        return;
     }
 
     if (onlyCached)
@@ -346,7 +343,8 @@ MxcMediaProxy::startDownload(bool onlyCached)
     setBuffering(true);
     setDownloadProgress(-1);
     downloadProgressPollTimer_.start();
-    std::thread([filename, eventId = eventId_, processBuffer, self, handleId]() mutable {
+    QPointer<MxcMediaProxy> self = this;
+    std::thread([filename, eventId = eventId_, self, generation, handleId]() mutable {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
         auto bytes =
@@ -358,14 +356,17 @@ MxcMediaProxy::startDownload(bool onlyCached)
           ChatPage::instance(),
           [filename,
            eventId,
-           processBuffer = std::move(processBuffer),
            self,
+           generation,
            bytes = std::move(bytes),
            error = std::move(error)]() mutable {
-              if (self)
+              // The player may have been stopped or moved on to another item
+              // meanwhile. The file is still worth caching then.
+              const bool current = self && self->loadGeneration_ == generation;
+              if (current)
                   self->stopDownloadProgressPolling();
               if (!bytes || bytes->isEmpty()) {
-                  if (self) {
+                  if (current) {
                       self->setRecoveringFromStreamingFallback(false);
                       self->setBuffering(false);
                   }
@@ -376,23 +377,26 @@ MxcMediaProxy::startDownload(bool onlyCached)
                   return;
               }
 
-              try {
-                  QFile file(filename.filePath());
-                  if (!file.open(QIODevice::WriteOnly)) {
-                      if (self)
+              // Write the cache file atomically, so a failed write never leaves a
+              // truncated file behind. Another player may have cached the same file
+              // meanwhile (and may hold it open, which blocks replacing it on
+              // Windows); that copy is just as good.
+              const auto path = filename.filePath();
+              if (!QFileInfo::exists(path)) {
+                  QSaveFile file(path);
+                  const bool saved = file.open(QIODevice::WriteOnly) &&
+                                     file.write(*bytes) == bytes->size() && file.commit();
+                  if (!saved && !QFileInfo(path).isReadable()) {
+                      komai::logging::ui()->warn("Error while saving media to: {}",
+                                                 path.toStdString());
+                      if (current)
                           self->setBuffering(false);
                       return;
                   }
-
-                  file.write(*bytes);
-                  file.close();
-
-                  QBuffer buf(&*bytes);
-                  buf.open(QBuffer::ReadOnly);
-                  processBuffer(buf);
-              } catch (const std::exception &e) {
-                  komai::logging::ui()->warn("Error while saving file to: {}", e.what());
               }
+
+              if (current)
+                  self->playLocalFile(path);
           });
     }).detach();
 }

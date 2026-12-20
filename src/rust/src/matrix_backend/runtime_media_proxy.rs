@@ -580,7 +580,7 @@ async fn handle_request(
     // loop boundary.  High-bitrate video also stutters over a constrained link,
     // and moov-at-end video can't be decoded forward at all.  So for anything
     // that isn't audio we fail fast, and the client downloads the file and
-    // plays it from a seekable local buffer instead.
+    // plays it from its seekable media-cache copy instead.
     //
     // Audio has none of those problems (no loop-seek, low bitrate), so it is
     // streamed: the body is downloaded once into a shared growing buffer while
@@ -595,7 +595,7 @@ async fn handle_request(
 
     if !content_type.starts_with("audio/") {
         // Not forward-streamable in practice → fail fast to the client's
-        // full-download path, which plays from a seekable buffer and loops.
+        // full-download path, which plays from a seekable local file and loops.
         drop(upstream_resp);
         tracing::info!(
             token = %short_token(token),

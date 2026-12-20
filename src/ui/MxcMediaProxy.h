@@ -6,7 +6,6 @@
 #pragma once
 
 #include <QAudioOutput>
-#include <QBuffer>
 #include <QMediaPlayer>
 #include <QObject>
 #include <QPointer>
@@ -16,8 +15,8 @@
 #include <QUrl>
 #include <QVideoSink>
 
-// I failed to get my own buffer into the MediaPlayer in qml, so just make our own. For that we just
-// need the videoSurface property, so that part is really easy!
+// Media player for timeline media: streams through the local media proxy where possible, and
+// otherwise downloads the file into the media cache and plays it from there.
 class MxcMediaProxy : public QMediaPlayer
 {
     Q_OBJECT
@@ -59,6 +58,7 @@ public:
         pausedAudioOutputReleaseTimer_.stop();
         streamingWatchdog_.stop();
         stopDownloadProgressPolling();
+        ++loadGeneration_;
         // Disarm the streaming fallback first: stopping or clearing the source
         // can synchronously report NoMedia, which would otherwise look like a
         // failed stream and start a full download.
@@ -70,17 +70,13 @@ public:
             output->setMuted(true);
         stop();
         releaseAudioOutput();
-        // Detach the old buffer so a subsequent startDownload() can
-        // write new data without the "QBuffer::setData: Buffer is open" warning.
-        setSourceDevice(nullptr);
+        setSource(QUrl());
         releaseProxyUrl();
-        if (buffer.isOpen())
-            buffer.close();
         setRecoveringFromStreamingFallback(false);
         setBuffering(false);
     }
 
-    bool loaded() const { return buffer.size() > 0 || streaming_; }
+    bool loaded() const { return !localFile_.isEmpty() || streaming_; }
     bool buffering() const { return buffering_; }
     double downloadProgress() const { return downloadProgress_; }
     bool isEncrypted() const { return encrypted_; }
@@ -164,6 +160,9 @@ private:
     // Tell the media proxy we are done with the URL we streamed from, so it can
     // drop that stream's download buffer.
     void releaseProxyUrl();
+    // Play a fully downloaded file from the media cache. FFmpeg reads it from
+    // disk, so the file is not held in memory.
+    void playLocalFile(const QString &path);
     // Abandon a failed proxy stream and play from a full local download instead.
     // Returns true if a fallback download was started; false if there was nothing
     // to fall back to (not streaming, or already attempted).
@@ -199,7 +198,12 @@ private:
     QString eventId_;
     QString mimeTypeHint_;
     QString filename_;
-    QBuffer buffer;
+    // Media cache file we play from, once downloaded. Kept after killPlayback()
+    // so the item still counts as loaded.
+    QString localFile_;
+    // Bumped by every startDownload() and killPlayback(), so completions of an
+    // earlier load (download finished, cache hit queued) can tell they are stale.
+    quint64 loadGeneration_ = 0;
     QString proxyUrl_;
     uint64_t proxyHandleId_               = 0;
     float volume_                         = 1.f;

@@ -180,6 +180,12 @@ MatrixBackendRuntimeService::registerTimelineMediaProxyUrl(uint64_t handleId,
 }
 
 void
+MatrixBackendRuntimeService::unregisterTimelineMediaProxyUrl(uint64_t handleId, const QString &url)
+{
+    ::komai::rust::matrix_unregister_timeline_media_proxy_url(handleId, url.toStdString());
+}
+
+void
 MatrixBackendRuntimeService::stopMediaProxy(uint64_t handleId)
 {
     ::komai::rust::matrix_stop_media_proxy(handleId);

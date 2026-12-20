@@ -45,6 +45,10 @@ public:
                                                                 const QString &itemId,
                                                                 const QString &extension);
 
+    /// Release a URL returned by registerTimelineMediaProxyUrl once playback no
+    /// longer needs it. Unknown URLs are ignored.
+    static void unregisterTimelineMediaProxyUrl(uint64_t handleId, const QString &url);
+
     /// Stop the media proxy. Idempotent.
     static void stopMediaProxy(uint64_t handleId);
 

@@ -73,6 +73,7 @@ public:
         // Detach the old buffer so a subsequent startDownload() can
         // write new data without the "QBuffer::setData: Buffer is open" warning.
         setSourceDevice(nullptr);
+        releaseProxyUrl();
         if (buffer.isOpen())
             buffer.close();
         setRecoveringFromStreamingFallback(false);
@@ -160,6 +161,9 @@ public slots:
 private:
     void createAudioOutputIfNeeded();
     void releaseAudioOutput();
+    // Tell the media proxy we are done with the URL we streamed from, so it can
+    // drop that stream's download buffer.
+    void releaseProxyUrl();
     // Abandon a failed proxy stream and play from a full local download instead.
     // Returns true if a fallback download was started; false if there was nothing
     // to fall back to (not streaming, or already attempted).
@@ -196,6 +200,8 @@ private:
     QString mimeTypeHint_;
     QString filename_;
     QBuffer buffer;
+    QString proxyUrl_;
+    uint64_t proxyHandleId_               = 0;
     float volume_                         = 1.f;
     bool muted_                           = false;
     bool skipAudioOutput_                 = false;

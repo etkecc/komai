@@ -72,6 +72,9 @@ struct MediaRegistration {
     server_name: String,
     media_id: String,
     stream: Arc<Mutex<StreamProgress>>,
+    /// Cancelled on unregister and when the proxy stops, so an unfinished
+    /// download stops filling `stream`'s buffer once nobody can read it.
+    cancel: tokio_util::sync::CancellationToken,
 }
 
 /// Shared, growing state for a single no-Range download.
@@ -290,10 +293,38 @@ pub fn register_timeline_media_proxy_url(
                 server_name: server_name.to_owned(),
                 media_id: media_id.to_owned(),
                 stream: Arc::new(Mutex::new(StreamProgress::default())),
+                cancel: proxy.stop.child_token(),
             },
         );
 
     Ok(url)
+}
+
+/// Forget a URL returned by [`register_timeline_media_proxy_url`] once its
+/// player is done with it.  This stops and drops the registration's download
+/// buffer, which for no-Range servers holds the whole body.
+pub fn unregister_timeline_media_proxy_url(handle_id: u64, url: &str) {
+    let Some(token) = url.find("/m/").and_then(|start| parse_media_token(&url[start..])) else {
+        return;
+    };
+
+    let handles = backend_handles()
+        .lock()
+        .expect("poisoned matrix backend handle registry mutex");
+    let registration = handles
+        .get(&handle_id)
+        .and_then(|handle| handle.media_proxy.as_ref())
+        .and_then(|proxy| {
+            proxy
+                .registry
+                .write()
+                .expect("poisoned media proxy registry lock")
+                .remove(token)
+        });
+    if let Some(registration) = registration {
+        tracing::info!(token = %short_token(token), "media proxy: token released");
+        registration.cancel.cancel();
+    }
 }
 
 pub fn stop_media_proxy(handle_id: u64) {
@@ -601,6 +632,7 @@ async fn handle_request(
         );
         tokio::spawn(run_stream_download(
             Arc::clone(&reg.stream),
+            reg.cancel.clone(),
             Box::pin(upstream_resp.bytes_stream()),
             token.to_owned(),
         ));
@@ -635,6 +667,7 @@ async fn handle_request(
 /// current connection does not abort the download.
 async fn run_stream_download(
     stream: Arc<Mutex<StreamProgress>>,
+    cancel: tokio_util::sync::CancellationToken,
     mut body: Pin<Box<dyn futures_util::Stream<Item = reqwest::Result<Bytes>> + Send>>,
     token: String,
 ) {
@@ -647,7 +680,20 @@ async fn run_stream_download(
     let mut ok = true;
     let mut warned_oversize = false;
 
-    while let Some(item) = body.next().await {
+    loop {
+        let item = tokio::select! {
+            item = body.next() => item,
+            () = cancel.cancelled() => {
+                tracing::info!(
+                    token = %short_token(&token),
+                    received,
+                    "media proxy: stream-through download cancelled, the player is gone"
+                );
+                ok = false;
+                break;
+            }
+        };
+        let Some(item) = item else { break };
         match item {
             Ok(chunk) => {
                 received += chunk.len();

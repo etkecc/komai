@@ -1838,6 +1838,7 @@ mod bridge {
             item_id: &str,
             file_extension: &str,
         ) -> Result<String>;
+        fn matrix_unregister_timeline_media_proxy_url(handle_id: u64, url: &str);
         fn matrix_stop_media_proxy(handle_id: u64);
         fn matrix_start_backend_sync(handle_id: u64) -> Result<()>;
         fn matrix_join_room(

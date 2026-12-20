@@ -189,6 +189,7 @@ MxcMediaProxy::fallBackToFullDownload()
     setRecoveringFromStreamingFallback(true);
     stop();
     setSource(QUrl());
+    releaseProxyUrl();
     startDownload(false); // keeps buffering active through the download
     return true;
 }
@@ -227,6 +228,17 @@ MxcMediaProxy::releaseAudioOutput()
     output->setMuted(true);
     setAudioOutput(nullptr);
     output->deleteLater();
+}
+
+void
+MxcMediaProxy::releaseProxyUrl()
+{
+    if (proxyUrl_.isEmpty())
+        return;
+
+    komai::MatrixBackendRuntimeService::unregisterTimelineMediaProxyUrl(proxyHandleId_, proxyUrl_);
+    proxyUrl_.clear();
+    proxyHandleId_ = 0;
 }
 
 void
@@ -307,6 +319,9 @@ MxcMediaProxy::startDownload(bool onlyCached)
         if (proxyUrl) {
             komai::logging::ui()->info("Streaming media via proxy for event '{}'",
                                        eventId_.toStdString());
+            releaseProxyUrl();
+            proxyUrl_      = *proxyUrl;
+            proxyHandleId_ = handleId;
             setBuffering(true);
             streaming_ = true;
             setSource(QUrl(*proxyUrl));

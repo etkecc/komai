@@ -207,6 +207,7 @@ pub use runtime_calls::{
 pub use media_proxy::{
     start_media_proxy, stop_media_proxy,
     is_timeline_media_encrypted, register_timeline_media_proxy_url,
+    unregister_timeline_media_proxy_url,
 };
 
 pub struct MatrixBackendHandleInfo {

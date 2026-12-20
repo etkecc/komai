@@ -122,6 +122,10 @@ pub(crate) fn matrix_register_timeline_media_proxy_url(
     matrix_backend::runtime::register_timeline_media_proxy_url(handle_id, item_id, file_extension)
 }
 
+pub(crate) fn matrix_unregister_timeline_media_proxy_url(handle_id: u64, url: &str) {
+    matrix_backend::runtime::unregister_timeline_media_proxy_url(handle_id, url);
+}
+
 pub(crate) fn matrix_stop_media_proxy(handle_id: u64) {
     matrix_backend::runtime::stop_media_proxy(handle_id)
 }

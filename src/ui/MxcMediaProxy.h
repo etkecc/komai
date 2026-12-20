@@ -59,6 +59,13 @@ public:
         pausedAudioOutputReleaseTimer_.stop();
         streamingWatchdog_.stop();
         stopDownloadProgressPolling();
+        // Disarm the streaming fallback first: stopping or clearing the source
+        // can synchronously report NoMedia, which would otherwise look like a
+        // failed stream and start a full download.
+        streaming_                   = false;
+        streamingFallbackAttempted_  = false;
+        streamingLoadStarted_        = false;
+        resumePositionAfterFallback_ = -1;
         if (auto output = audioOutput())
             output->setMuted(true);
         stop();
@@ -68,10 +75,6 @@ public:
         setSourceDevice(nullptr);
         if (buffer.isOpen())
             buffer.close();
-        streaming_                   = false;
-        streamingFallbackAttempted_  = false;
-        streamingLoadStarted_        = false;
-        resumePositionAfterFallback_ = -1;
         setRecoveringFromStreamingFallback(false);
         setBuffering(false);
     }

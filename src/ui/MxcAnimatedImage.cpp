@@ -149,17 +149,33 @@ MxcAnimatedImage::startDownload()
                 return;
             }
 
+            // Frames are decoded at the item size once it has one. Only otherwise ask
+            // the reader for the native size: for GIF that scans the whole stream.
+            const bool hasItemSize = height() != 0 && width() != 0;
+            QSize frameSize;
+            if (!hasItemSize) {
+                frameSize = QImageReader(&buffer, detectedFormat).size();
+                buffer.reset();
+            }
+
             if (!detectedFormat.isEmpty())
                 movie.setFormat(detectedFormat);
             movie.setDevice(&buffer);
 
-            if (height() != 0 && width() != 0)
+            if (hasItemSize) {
                 movie.setScaledSize(this->size().toSize());
-            // Cache decoded frames in RAM only for small files. Larger animations are
-            // decoded on the fly, since CacheAll keeps every frame resident.
-            constexpr qint64 kCacheAllMaxBytes = 4LL * 1024 * 1024;
-            if (buffer.bytesAvailable() < kCacheAllMaxBytes)
-                movie.setCacheMode(QMovie::CacheAll);
+                frameSize = movie.scaledSize();
+            }
+            // CacheAll keeps every decoded frame resident, which spares re-decoding on
+            // each loop but costs frames x width x height x 4 bytes. The compressed
+            // size says little about that, so estimate it; longer or larger animations
+            // (or of unknown cost) are decoded on the fly.
+            constexpr qint64 kCacheAllMaxDecodedBytes = 16LL * 1024 * 1024;
+            const qint64 decodedBytes =
+              qint64(movie.frameCount()) * frameSize.width() * frameSize.height() * 4;
+            movie.setCacheMode(decodedBytes <= 0 || decodedBytes > kCacheAllMaxDecodedBytes
+                                 ? QMovie::CacheNone
+                                 : QMovie::CacheAll);
             if (play_ && movie.frameCount() > 1)
                 movie.start();
             else {

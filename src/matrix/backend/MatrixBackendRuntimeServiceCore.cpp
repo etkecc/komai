@@ -12,9 +12,16 @@
 #include "matrix/backend/MatrixFfiBlockingContext.h"
 #include "profile/ProfileId.h"
 
+#include <QMutex>
+#include <QMutexLocker>
+
 namespace komai {
 
 namespace {
+// Filled on the GUI thread by room-list pushes and read or filled by fetchRoomList() on
+// worker threads. Copying a QVector out of the hash while another thread replaces it
+// would touch freed memory, so every access holds the mutex.
+QMutex cachedRoomListSnapshotsMutex;
 QHash<uint64_t, QVector<MatrixRoomSummary>> cachedRoomListSnapshots;
 
 QString
@@ -209,8 +216,12 @@ MatrixBackendRuntimeService::fetchRoomList(matrix_backend::BlockingCallContext c
                                            uint64_t handleId,
                                            QString *errorOut)
 {
-    if (cachedRoomListSnapshots.contains(handleId))
-        return cachedRoomListSnapshots.value(handleId);
+    {
+        const QMutexLocker lock(&cachedRoomListSnapshotsMutex);
+        const auto cached = cachedRoomListSnapshots.constFind(handleId);
+        if (cached != cachedRoomListSnapshots.cend())
+            return *cached;
+    }
 
     try {
         const auto result =
@@ -222,6 +233,7 @@ MatrixBackendRuntimeService::fetchRoomList(matrix_backend::BlockingCallContext c
         rooms.reserve(static_cast<int>(result.size()));
         for (const auto &room : result)
             rooms.push_back(fromFfiRoomSummary(room));
+        const QMutexLocker lock(&cachedRoomListSnapshotsMutex);
         cachedRoomListSnapshots.insert(handleId, rooms);
         return rooms;
     } catch (const std::exception &e) {
@@ -235,12 +247,14 @@ void
 MatrixBackendRuntimeService::cacheRoomListSnapshot(uint64_t handleId,
                                                    QVector<MatrixRoomSummary> rooms)
 {
+    const QMutexLocker lock(&cachedRoomListSnapshotsMutex);
     cachedRoomListSnapshots.insert(handleId, std::move(rooms));
 }
 
 void
 MatrixBackendRuntimeService::clearCachedRoomListSnapshot(uint64_t handleId)
 {
+    const QMutexLocker lock(&cachedRoomListSnapshotsMutex);
     cachedRoomListSnapshots.remove(handleId);
 }
 

@@ -44,8 +44,10 @@ Item {
         volume: 0.0
 
         onMediaStatusChanged: {
-            if (mediaStatus === MediaPlayer.LoadedMedia
-                || mediaStatus === MediaPlayer.BufferedMedia) {
+            // Stopping a player while hiding it can report LoadedMedia again.
+            if (content.visible
+                && (mediaStatus === MediaPlayer.LoadedMedia
+                    || mediaStatus === MediaPlayer.BufferedMedia)) {
                 gifMedia.loops = MediaPlayer.Infinite;
                 gifMedia.play();
             }
@@ -130,6 +132,19 @@ Item {
         }
     }
 
-    Component.onCompleted: gifMedia.startDownload()
+    // A room kept in the background timeline pool stays hidden but alive. Its
+    // players would keep their decoders and decoder threads, so release them
+    // while hidden and load the clip again when shown. Rows waiting in the
+    // timeline's reuse pool are hidden too.
+    onVisibleChanged: {
+        if (visible)
+            gifMedia.startDownload();
+        else
+            gifMedia.killPlayback();
+    }
+    Component.onCompleted: {
+        if (visible)
+            gifMedia.startDownload();
+    }
     Component.onDestruction: gifMedia.killPlayback()
 }

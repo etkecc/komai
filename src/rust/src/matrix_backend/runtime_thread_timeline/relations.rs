@@ -20,6 +20,8 @@ use matrix_sdk::Room;
 #[derive(Default)]
 pub(super) struct ThreadRelationsData {
     pub(super) items: Vec<MatrixTimelineItem>,
+    /// event_id -> request for that item's media
+    pub(super) media_requests: HashMap<String, MatrixTimelineMediaRequest>,
     /// parent_event_id -> key -> sender_id -> reaction_event_id
     pub(super) annotations: HashMap<String, HashMap<String, HashMap<String, String>>>,
 }
@@ -276,7 +278,12 @@ pub(super) async fn fetch_relations_events(
             continue;
         }
 
-        if let Some(item) = raw_event_to_timeline_item(event, room, &own_user_id).await {
+        if let Some((item, media_request)) =
+            raw_event_to_timeline_item(event, room, &own_user_id).await
+        {
+            if let Some(media_request) = media_request {
+                data.media_requests.insert(item.event_id.clone(), media_request);
+            }
             data.items.push(item);
         }
     }

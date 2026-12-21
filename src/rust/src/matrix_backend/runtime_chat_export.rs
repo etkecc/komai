@@ -88,7 +88,8 @@ async fn convert_export_event(
     room: &Room,
     own_user_id: &matrix_sdk::ruma::UserId,
 ) -> Option<ChatExportEvent> {
-    let mut item = thread_timeline::raw_event_to_timeline_item(event, room, own_user_id).await?;
+    let (mut item, _) =
+        thread_timeline::raw_event_to_timeline_item(event, room, own_user_id).await?;
 
     let raw = event.raw();
 

@@ -7,7 +7,7 @@
 
 use super::super::*;
 use super::super::event_summary::{summarize_sync_timeline_event, utd_reason_tag};
-use super::super::timeline_snapshot::collect_unavailable_reply_event_ids;
+use super::super::timeline_snapshot::{collect_unavailable_reply_event_ids, media_source_key};
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -22,11 +22,12 @@ use matrix_sdk_ui::timeline::{Timeline, TimelineItem};
 /// Convert a raw `TimelineEvent` into a basic `MatrixTimelineItem`.
 /// Produces a functional item with text, sender, media, and timestamps,
 /// but without SDK-processed aggregations like reactions or reply previews.
+/// Also returns the request for the item's media, for the media lookup.
 pub(in crate::matrix_backend) async fn raw_event_to_timeline_item(
     event: &TimelineEvent,
     room: &Room,
     own_user_id: &matrix_sdk::ruma::UserId,
-) -> Option<MatrixTimelineItem> {
+) -> Option<(MatrixTimelineItem, Option<MatrixTimelineMediaRequest>)> {
     let event_id = event.event_id()?.to_string();
     let timestamp = event.timestamp.map(|ts| u64::from(ts.0)).unwrap_or(0);
 
@@ -70,7 +71,16 @@ pub(in crate::matrix_backend) async fn raw_event_to_timeline_item(
     let is_encrypted_event =
         event.encryption_info().is_some() || summary.kind == "unable_to_decrypt";
 
-    Some(MatrixTimelineItem {
+    let media_request = summary.media.as_ref().and_then(|media| {
+        media.source.clone().map(|source| MatrixTimelineMediaRequest {
+            source,
+            thumbnail_source: media.thumbnail_source.clone(),
+            size_bytes: media.media_size_bytes,
+            origin: MatrixTimelineMediaOrigin::RelationsRow,
+        })
+    });
+
+    let item = MatrixTimelineItem {
         item_id: event_id.clone(),
         event_id,
         transaction_id,
@@ -118,6 +128,10 @@ pub(in crate::matrix_backend) async fn raw_event_to_timeline_item(
         media_size_bytes: summary.media.as_ref().map(|m| m.media_size_bytes).unwrap_or(0),
         blurhash: summary.media.as_ref().map(|m| m.blurhash.clone()).unwrap_or_default(),
         media_is_encrypted: summary.media.as_ref().map(|m| m.media_is_encrypted).unwrap_or(false),
+        media_source_key: media_request
+            .as_ref()
+            .map(|request| media_source_key(&request.source))
+            .unwrap_or_default(),
         thumbnail_is_encrypted: summary.media.as_ref().map(|m| m.thumbnail_is_encrypted).unwrap_or(false),
         is_voice_message: summary.is_voice_message,
         waveform: summary.waveform,
@@ -138,7 +152,8 @@ pub(in crate::matrix_backend) async fn raw_event_to_timeline_item(
         power_level_changes: Vec::new(),
         server_acl_changes: None,
         tombstone_replacement_room_id: summary.tombstone_replacement_room_id,
-    })
+    };
+    Some((item, media_request))
 }
 
 // ---------------------------------------------------------------------------

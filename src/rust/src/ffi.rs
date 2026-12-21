@@ -1345,6 +1345,8 @@ mod bridge {
         media_size_bytes: u64,
         blurhash: String,
         media_is_encrypted: bool,
+        // Identifies the media source; names the item's full-file cache entry.
+        media_source_key: String,
         thumbnail_is_encrypted: bool,
         is_voice_message: bool,
         waveform: Vec<f32>,

@@ -556,6 +556,8 @@ pub struct MatrixTimelineItem {
     pub media_size_bytes: u64,
     pub blurhash: String,
     pub media_is_encrypted: bool,
+    /// `media_source_key()` of the row's media source; empty without media.
+    pub media_source_key: String,
     pub thumbnail_is_encrypted: bool,
     pub is_voice_message: bool,
     pub waveform: Vec<f32>,
@@ -621,9 +623,11 @@ struct MatrixBackendHandle {
     /// Per-room timeline snapshots.  Each room's loop writes to its own
     /// snapshot so rooms don't interfere with each other.
     room_timeline_snapshots: HashMap<String, Arc<Mutex<Vec<MatrixTimelineItem>>>>,
-    /// Shared media lookup across all rooms.  Entries are keyed by item ID
-    /// (globally unique) and accumulate from all visited rooms.  NOT cleared
-    /// on room switch.
+    /// Shared media lookup across all rooms.  Entries are keyed by event ID
+    /// (item ID for a local echo without one) and, under
+    /// `media_source_lookup_key()`, by media source, and accumulate from all
+    /// visited rooms.  NOT cleared on room switch.  Merge snapshots into it
+    /// with `merge_timeline_media_lookup()`.
     room_timeline_media_lookup: Arc<Mutex<HashMap<String, MatrixTimelineMediaRequest>>>,
     /// Cached timeline handles from the background preloader or from rooms the
     /// user previously viewed.  Reusing a cached handle avoids the expensive
@@ -727,6 +731,26 @@ struct MatrixTimelineMediaRequest {
     /// Used as the progress-total fallback when the homeserver's download
     /// response carries no Content-Length (e.g. Synapse's chunked 200).
     size_bytes: u64,
+    /// Where the entry came from; decides which of two entries for one event
+    /// the shared lookup keeps.
+    origin: MatrixTimelineMediaOrigin,
+}
+
+/// Sources of media lookup entries, least trusted first. An entry never
+/// replaces one of a more trusted origin for the same key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum MatrixTimelineMediaOrigin {
+    /// A reply's preview of the replied-to event: can predate an edit.
+    ReplyPreview,
+    /// Our own message still shown as a local echo. Once sent it has an
+    /// event id, but a thread may already show the server's copy of it from
+    /// `/relations` instead.
+    LocalEcho,
+    /// A thread row built from a raw `/relations` event, which applies
+    /// bundled edits only when the server includes them.
+    RelationsRow,
+    /// The event's own row in an SDK timeline, which applies edits.
+    TimelineRow,
 }
 
 struct MatrixRoomClassification {

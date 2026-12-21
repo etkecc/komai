@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::*;
-use super::timeline_snapshot::{build_room_timeline_snapshot, build_timeline_media_request_parameters, collect_unavailable_reply_event_ids, compute_read_own_event_ids};
+use super::timeline_snapshot::{build_room_timeline_snapshot, build_timeline_media_request_parameters, collect_unavailable_reply_event_ids, compute_read_own_event_ids, merge_timeline_media_lookup};
 use std::{
     collections::HashSet,
     sync::{

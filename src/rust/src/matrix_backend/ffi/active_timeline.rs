@@ -75,6 +75,7 @@ pub(super) fn runtime_to_ffi_timeline_item(item: MatrixTimelineItem) -> ffi::Mat
         media_size_bytes: item.media_size_bytes,
         blurhash: item.blurhash,
         media_is_encrypted: item.media_is_encrypted,
+        media_source_key: item.media_source_key,
         thumbnail_is_encrypted: item.thumbnail_is_encrypted,
         is_voice_message: item.is_voice_message,
         waveform: item.waveform,

@@ -9,8 +9,90 @@ use super::*;
 use super::event_summary::summarize_timeline_item;
 
 use matrix_sdk_ui::timeline::{TimelineEventShieldState, TimelineEventShieldStateCode};
+use sha2::{Digest, Sha256};
 
 use std::collections::{HashMap, HashSet};
+
+/// Identifies the bytes a media source yields: the mxc URI for plain media,
+/// the whole encryption descriptor (URI, key, IV, hashes) for encrypted media,
+/// since one ciphertext URI does not pin down the plaintext. Komai names
+/// full-file cache entries after it, so an edit that swaps an event's media
+/// never resolves to the old file. A one-way digest: the name does not reveal
+/// the decryption key.
+pub(crate) fn media_source_key(source: &MediaSource) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"komai-timeline-media-source-v1\0");
+    match source {
+        MediaSource::Plain(uri) => {
+            hasher.update(b"plain\0");
+            hasher.update(uri.as_str().as_bytes());
+        }
+        MediaSource::Encrypted(file) => {
+            hasher.update(b"encrypted\0");
+            // Cannot fail: these ruma types hold only strings and string maps.
+            hasher.update(serde_json::to_vec(file.as_ref()).unwrap_or_default());
+        }
+    }
+    hasher
+        .finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+/// Lookup key of a media source's own entry in the handle's media lookup,
+/// next to the event-id entries.  Event and item ids never start with this.
+pub(crate) fn media_source_lookup_key(source_key: &str) -> String {
+    format!("source:{source_key}")
+}
+
+/// Inserts `request` unless the entry already there comes from a more
+/// trusted origin (see `MatrixTimelineMediaOrigin`).
+pub(crate) fn insert_media_request(
+    lookup: &mut HashMap<String, MatrixTimelineMediaRequest>,
+    key: String,
+    request: MatrixTimelineMediaRequest,
+) {
+    if lookup
+        .get(&key)
+        .is_some_and(|existing| existing.origin > request.origin)
+    {
+        return;
+    }
+    lookup.insert(key, request);
+}
+
+/// Merges a freshly built snapshot lookup into the handle's shared one, which
+/// other room and thread snapshots also feed.
+pub(crate) fn merge_timeline_media_lookup(
+    shared: &mut HashMap<String, MatrixTimelineMediaRequest>,
+    fresh: HashMap<String, MatrixTimelineMediaRequest>,
+) {
+    for (key, request) in fresh {
+        insert_media_request(shared, key, request);
+    }
+}
+
+/// Adds the lookup entries for one row's media: under its source, so the
+/// row's source key always resolves, and under the row's event id (item id
+/// for a local echo, which has none yet).
+pub(crate) fn insert_row_media_request(
+    lookup: &mut HashMap<String, MatrixTimelineMediaRequest>,
+    event_id: &str,
+    item_id: &str,
+    request: MatrixTimelineMediaRequest,
+) {
+    insert_media_request(
+        lookup,
+        media_source_lookup_key(&media_source_key(&request.source)),
+        request.clone(),
+    );
+    // Callers look media up by event id and fall back to the item id only
+    // while a local echo has none. Keying sent items by item id too would
+    // add entries on every timeline rebuild that nothing reads.
+    let key = if event_id.is_empty() { item_id } else { event_id };
+    insert_media_request(lookup, key.to_owned(), request);
+}
 
 /// Map matrix-sdk-ui's `get_shield(false)` to the `(color, code)` snake_case
 /// tags we ship to the UI. `""` for color means "no shield — render as
@@ -111,21 +193,20 @@ pub fn build_room_timeline_snapshot(
             }
 
             if let Some(media_request) = media_request {
-                // Callers look media up by event id and fall back to the item id only
-                // while a local echo has none. Keying sent items by item id too would
-                // add entries on every timeline rebuild that nothing reads.
-                let key = if summary.event_id.is_empty() {
-                    &summary.item_id
-                } else {
-                    &summary.event_id
-                };
-                media_lookup.insert(key.clone(), media_request);
+                insert_row_media_request(
+                    &mut media_lookup,
+                    &summary.event_id,
+                    &summary.item_id,
+                    media_request,
+                );
             }
             if let Some(reply_media_request) = reply_media_request {
                 if !summary.reply_event_id.is_empty() {
-                    media_lookup
-                        .entry(summary.reply_event_id.clone())
-                        .or_insert(reply_media_request);
+                    insert_media_request(
+                        &mut media_lookup,
+                        summary.reply_event_id.clone(),
+                        reply_media_request,
+                    );
                 }
             }
             items.push(summary);
@@ -200,6 +281,11 @@ fn timeline_item_to_summary(
                 source,
                 thumbnail_source: media.thumbnail_source.clone(),
                 size_bytes: media.media_size_bytes,
+                origin: if event.is_local_echo() {
+                    MatrixTimelineMediaOrigin::LocalEcho
+                } else {
+                    MatrixTimelineMediaOrigin::TimelineRow
+                },
             })
         });
         let reply_media_request = reply_media.as_ref().and_then(|media| {
@@ -207,6 +293,7 @@ fn timeline_item_to_summary(
                 source,
                 thumbnail_source: media.thumbnail_source.clone(),
                 size_bytes: media.media_size_bytes,
+                origin: MatrixTimelineMediaOrigin::ReplyPreview,
             })
         });
 
@@ -322,6 +409,11 @@ fn timeline_item_to_summary(
                     .as_ref()
                     .map(|media| media.media_is_encrypted)
                     .unwrap_or(false),
+                media_source_key: media
+                    .as_ref()
+                    .and_then(|media| media.source.as_ref())
+                    .map(media_source_key)
+                    .unwrap_or_default(),
                 thumbnail_is_encrypted: media
                     .as_ref()
                     .map(|media| media.thumbnail_is_encrypted)
@@ -398,6 +490,7 @@ fn timeline_item_to_summary(
                 media_size_bytes: 0,
                 blurhash: String::new(),
                 media_is_encrypted: false,
+                media_source_key: String::new(),
                 thumbnail_is_encrypted: false,
                 is_voice_message: false,
                 waveform: Vec::new(),
@@ -524,4 +617,191 @@ pub fn build_timeline_media_request_parameters(
         source: media_request.source.clone(),
         format: MediaFormat::File,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use MatrixTimelineMediaOrigin::{LocalEcho, RelationsRow, ReplyPreview, TimelineRow};
+
+    const KEY_A: &str = "qcHVMSgYg-71CauWBezXI5qkaRb0LuIy-Wx5kIaHMIA";
+    const KEY_B: &str = "rcHVMSgYg-71CauWBezXI5qkaRb0LuIy-Wx5kIaHMIA";
+    const IV_A: &str = "AAAAAAAAAAAAAAAAAAAAAA";
+    const IV_B: &str = "AQAAAAAAAAAAAAAAAAAAAA";
+    const HASH_A: &str = "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU";
+    const HASH_B: &str = "57DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU";
+
+    fn encrypted_source(url: &str, key: &str, iv: &str, hash: &str) -> MediaSource {
+        let file: matrix_sdk::ruma::events::room::EncryptedFile = serde_json::from_value(
+            serde_json::json!({
+                "url": url,
+                "key": {
+                    "kty": "oct",
+                    "key_ops": ["encrypt", "decrypt"],
+                    "alg": "A256CTR",
+                    "k": key,
+                    "ext": true
+                },
+                "iv": iv,
+                "hashes": { "sha256": hash },
+                "v": "v2"
+            }),
+        )
+        .expect("valid encrypted file");
+        MediaSource::Encrypted(Box::new(file))
+    }
+
+    fn plain_source(url: &str) -> MediaSource {
+        MediaSource::Plain(url.into())
+    }
+
+    fn request(source: MediaSource, origin: MatrixTimelineMediaOrigin) -> MatrixTimelineMediaRequest {
+        MatrixTimelineMediaRequest {
+            source,
+            thumbnail_source: None,
+            size_bytes: 0,
+            origin,
+        }
+    }
+
+    fn resolved_key(lookup: &HashMap<String, MatrixTimelineMediaRequest>, key: &str) -> String {
+        media_source_key(&lookup[key].source)
+    }
+
+    #[test]
+    fn source_key_format_is_fixed() {
+        // Cache file names on disk are these digests: a change of format must
+        // be deliberate (bump the version prefix). Expected value: SHA-256 of
+        // "komai-timeline-media-source-v1\0plain\0mxc://example.org/abc".
+        assert_eq!(
+            media_source_key(&plain_source("mxc://example.org/abc")),
+            "c4c14396a642ea66be4c41a0937265ed648f32ba6d2a06096b684594b17ea920"
+        );
+        let key = media_source_key(&plain_source("mxc://example.org/abc"));
+        assert_eq!(key.len(), 64);
+        assert!(key.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+        assert_ne!(key, media_source_key(&plain_source("mxc://example.org/abd")));
+    }
+
+    #[test]
+    fn source_key_covers_the_whole_encryption_descriptor() {
+        let url = "mxc://example.org/abc";
+        let a = media_source_key(&encrypted_source(url, KEY_A, IV_A, HASH_A));
+        assert_eq!(a, media_source_key(&encrypted_source(url, KEY_A, IV_A, HASH_A)));
+        // Same ciphertext URL with another key, IV or hash: other plaintext.
+        assert_ne!(a, media_source_key(&encrypted_source(url, KEY_B, IV_A, HASH_A)));
+        assert_ne!(a, media_source_key(&encrypted_source(url, KEY_A, IV_B, HASH_A)));
+        assert_ne!(a, media_source_key(&encrypted_source(url, KEY_A, IV_A, HASH_B)));
+        assert_ne!(
+            a,
+            media_source_key(&encrypted_source("mxc://example.org/abd", KEY_A, IV_A, HASH_A))
+        );
+        assert_ne!(a, media_source_key(&plain_source(url)));
+        assert!(!a.contains(KEY_A));
+    }
+
+    #[test]
+    fn row_media_is_found_by_event_and_by_source() {
+        let source = plain_source("mxc://example.org/abc");
+        let source_key = media_source_key(&source);
+        let mut lookup = HashMap::new();
+        insert_row_media_request(&mut lookup, "$event", "item-1", request(source, TimelineRow));
+        assert!(lookup.contains_key("$event"));
+        assert!(!lookup.contains_key("item-1"));
+        assert!(lookup.contains_key(&media_source_lookup_key(&source_key)));
+
+        // A local echo has no event id yet.
+        let mut lookup = HashMap::new();
+        insert_row_media_request(
+            &mut lookup,
+            "",
+            "item-1",
+            request(plain_source("mxc://example.org/abc"), TimelineRow),
+        );
+        assert!(lookup.contains_key("item-1"));
+    }
+
+    #[test]
+    fn less_trusted_entries_never_replace_more_trusted_ones() {
+        let edited = plain_source("mxc://example.org/new");
+        let stale = plain_source("mxc://example.org/old");
+        let mut shared = HashMap::new();
+        merge_timeline_media_lookup(
+            &mut shared,
+            HashMap::from([("$event".to_owned(), request(edited.clone(), TimelineRow))]),
+        );
+        // A later thread refresh: its /relations row and a reply preview.
+        for origin in [RelationsRow, ReplyPreview] {
+            merge_timeline_media_lookup(
+                &mut shared,
+                HashMap::from([("$event".to_owned(), request(stale.clone(), origin))]),
+            );
+            assert_eq!(resolved_key(&shared, "$event"), media_source_key(&edited));
+        }
+
+        // A preview fills a gap, and a row's own entry replaces it later.
+        let mut shared = HashMap::new();
+        merge_timeline_media_lookup(
+            &mut shared,
+            HashMap::from([("$event".to_owned(), request(stale.clone(), ReplyPreview))]),
+        );
+        merge_timeline_media_lookup(
+            &mut shared,
+            HashMap::from([("$event".to_owned(), request(edited.clone(), RelationsRow))]),
+        );
+        assert_eq!(resolved_key(&shared, "$event"), media_source_key(&edited));
+
+        // A newer entry of the same origin wins (an edit reaching the row).
+        merge_timeline_media_lookup(
+            &mut shared,
+            HashMap::from([("$event".to_owned(), request(stale.clone(), RelationsRow))]),
+        );
+        assert_eq!(resolved_key(&shared, "$event"), media_source_key(&stale));
+    }
+
+    #[test]
+    fn a_thread_refresh_with_a_sent_local_echo_keeps_the_edited_room_row() {
+        let edited = plain_source("mxc://example.org/new");
+        let original = plain_source("mxc://example.org/old");
+        let mut shared = HashMap::new();
+        merge_timeline_media_lookup(
+            &mut shared,
+            HashMap::from([("$event".to_owned(), request(edited.clone(), TimelineRow))]),
+        );
+        // The thread's SDK build still holds the sent echo under its event id;
+        // /relations supplies the row the thread shows.
+        let mut thread = HashMap::new();
+        insert_row_media_request(&mut thread, "$event", "item-1", request(original.clone(), LocalEcho));
+        insert_row_media_request(&mut thread, "$event", "$event", request(original, RelationsRow));
+        assert_eq!(thread["$event"].origin, RelationsRow);
+        merge_timeline_media_lookup(&mut shared, thread);
+        assert_eq!(resolved_key(&shared, "$event"), media_source_key(&edited));
+
+        // Unsent, the echo is found by its item id.
+        let mut lookup = HashMap::new();
+        insert_row_media_request(&mut lookup, "", "item-1", request(edited, LocalEcho));
+        assert!(lookup.contains_key("item-1"));
+    }
+
+    #[test]
+    fn a_relations_row_resolves_its_source_next_to_a_preview_of_its_event() {
+        // A thread snapshot whose SDK build holds only a reply preview of the
+        // event, while /relations supplies the displayed row.
+        let preview = plain_source("mxc://example.org/old");
+        let displayed = plain_source("mxc://example.org/new");
+        let mut lookup = HashMap::new();
+        insert_media_request(&mut lookup, "$event".to_owned(), request(preview, ReplyPreview));
+        insert_row_media_request(
+            &mut lookup,
+            "$event",
+            "$event",
+            request(displayed.clone(), RelationsRow),
+        );
+        let displayed_key = media_source_key(&displayed);
+        assert_eq!(resolved_key(&lookup, "$event"), displayed_key);
+        assert_eq!(
+            resolved_key(&lookup, &media_source_lookup_key(&displayed_key)),
+            displayed_key
+        );
+    }
 }

@@ -8,7 +8,9 @@
 use super::super::*;
 use super::read::ThreadReadState;
 use super::relations::{ThreadRelationsData, apply_relations_annotations};
-use super::super::timeline_snapshot::build_room_timeline_snapshot;
+use super::super::timeline_snapshot::{
+    build_room_timeline_snapshot, insert_row_media_request, merge_timeline_media_lookup,
+};
 
 use std::collections::{HashMap, HashSet};
 
@@ -28,8 +30,14 @@ pub(super) fn publish_merged_snapshot(
     // for delivery indicators (it loads receipts at build time and ignores
     // later ones), so we don't ask it for a "read" set here — `read_state`
     // is re-fetched per rebuild and applied in a pass below.
-    let (mut sdk_items, media_lookup) =
+    let (mut sdk_items, mut media_lookup) =
         build_room_timeline_snapshot(sdk_values, own_user_id, &HashSet::new(), None);
+    // Rows taken from /relations below (stale local echoes replaced, missing
+    // replies added) need lookup entries too. Their origin ranks below an SDK
+    // row's for the same event, here and in the shared lookup.
+    for (event_id, media_request) in &relations_data.media_requests {
+        insert_row_media_request(&mut media_lookup, event_id, event_id, media_request.clone());
+    }
 
     // Fix stale local echoes.  In matrix-sdk 0.16, the Thread-focused
     // timeline never transitions local echoes to remote events (sync
@@ -194,17 +202,18 @@ pub(super) fn publish_merged_snapshot(
     }
 
     let snapshot_count = sdk_items.len();
+    // Lookup entries first: a published row's media must resolve.
+    {
+        let mut media_guard = room_timeline_media_lookup
+            .lock()
+            .expect("poisoned room timeline media lookup mutex");
+        merge_timeline_media_lookup(&mut media_guard, media_lookup);
+    }
     {
         let mut guard = thread_timeline_snapshot
             .lock()
             .expect("poisoned thread timeline snapshot mutex");
         *guard = sdk_items;
-    }
-    {
-        let mut media_guard = room_timeline_media_lookup
-            .lock()
-            .expect("poisoned room timeline media lookup mutex");
-        media_guard.extend(media_lookup);
     }
 
     if snapshot_count > 0 {

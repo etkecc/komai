@@ -182,17 +182,18 @@ pub(super) async fn run_room_timeline_loop(
         let (snapshot, media_lookup) = build_room_timeline_snapshot(&current_values, own_user_id, &read_own_event_ids, Some(&room_counts));
         let snapshot_build_elapsed = snapshot_build_started_at.elapsed();
         let snapshot_count = snapshot.len();
+        // Lookup entries first: a published row's media must resolve.
+        {
+            let mut media_guard = room_timeline_media_lookup
+                .lock()
+                .expect("poisoned matrix room timeline media lookup mutex");
+            merge_timeline_media_lookup(&mut media_guard, media_lookup);
+        }
         {
             let mut snapshot_guard = room_timeline_snapshot
                 .lock()
                 .expect("poisoned matrix room timeline snapshot mutex");
             *snapshot_guard = snapshot;
-        }
-        {
-            let mut media_guard = room_timeline_media_lookup
-                .lock()
-                .expect("poisoned matrix room timeline media lookup mutex");
-            media_guard.extend(media_lookup);
         }
         tracing::info!(
             handle_id,
@@ -348,17 +349,18 @@ pub(super) async fn run_room_timeline_loop(
                             build_room_timeline_snapshot(&current_values, own_user_id, &read_own_event_ids, Some(&room_counts));
                         let snapshot_build_elapsed = snapshot_build_started_at.elapsed();
                         let item_count = snapshot.len();
+                        // Lookup entries first: a published row's media must resolve.
+                        {
+                            let mut media_guard = room_timeline_media_lookup
+                                .lock()
+                                .expect("poisoned matrix room timeline media lookup mutex");
+                            merge_timeline_media_lookup(&mut media_guard, media_lookup);
+                        }
                         {
                             let mut snapshot_guard = room_timeline_snapshot
                                 .lock()
                                 .expect("poisoned matrix room timeline snapshot mutex");
                             *snapshot_guard = snapshot;
-                        }
-                        {
-                            let mut media_guard = room_timeline_media_lookup
-                                .lock()
-                                .expect("poisoned matrix room timeline media lookup mutex");
-                            media_guard.extend(media_lookup);
                         }
                         crate::ffi::matrix_notify_room_timeline_snapshot_updated(handle_id, &room_id);
 

@@ -201,7 +201,7 @@ resizeToFitLanczos(const QImage &src, const QSize &box)
     }
 
     if (out.size() != n)
-        return src; // Rust rejected the input; keep the full-resolution image.
+        return src; // Rust rejected the input; keep the decoded image as is.
 
     QImage result(target.width(), target.height(), QImage::Format_RGBA8888);
     std::memcpy(result.bits(), out.data(), n);
@@ -559,7 +559,9 @@ MxcImageProvider::download(const QString &id,
                 if (fullQuality) {
                     // Decode + colour-manage the full media, then Lanczos-downscale
                     // to the requested display size for a crisp full-view image.
-                    image    = utils::readImage(*data);
+                    // A JPEG decodes at a reduced size that still covers the
+                    // requested one; the Lanczos step then fits it exactly.
+                    image    = utils::readImage(*data, requestedSize);
                     tDecoded = clk::now();
                     if (requestedSize.isValid() && !image.isNull())
                         image = resizeToFitLanczos(image, requestedSize);
@@ -788,7 +790,8 @@ MxcImageProvider::download(const QString &id,
             QFile f(fileInfo.absoluteFilePath());
 
             if (fileInfo.exists() && f.open(QIODevice::ReadOnly)) {
-                QImage image = utils::readImageFromFile(fileInfo.absoluteFilePath());
+                QImage image = utils::readImageFromFile(fileInfo.absoluteFilePath(),
+                                                        fullQuality ? requestedSize : QSize());
                 if (!image.isNull()) {
                     possiblyUpdateAccessTime(fileInfo);
                     // Full-quality overlay view: crisp Lanczos downscale of the
@@ -834,7 +837,8 @@ MxcImageProvider::download(const QString &id,
                       f.close();
                       utils::markFileAsFromWeb(fileInfo.absoluteFilePath());
 
-                      QImage image = utils::readImageFromFile(fileInfo.absoluteFilePath());
+                      QImage image = utils::readImageFromFile(
+                        fileInfo.absoluteFilePath(), fullQuality ? requestedSize : QSize());
                       // Full-quality overlay view: Lanczos downscale to the on-screen
                       // size (the just-written cache file keeps the full original).
                       if (fullQuality && requestedSize.isValid() && !image.isNull())

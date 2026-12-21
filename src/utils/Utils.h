@@ -144,13 +144,15 @@ centerWidget(QWidget *widget, QWindow *parent);
 void
 restoreCombobox(QComboBox *combo, const QString &value);
 
-//! Read image respecting exif orientation
+//! Read image respecting exif orientation. With a `fitBox`, the caller will
+//! downscale the result to fit that box, so a JPEG may be decoded at a reduced
+//! size that still covers it.
 QImage
-readImageFromFile(const QString &filename);
+readImageFromFile(const QString &filename, const QSize &fitBox = {});
 
-//! Read image respecting exif orientation
+//! Read image respecting exif orientation. See readImageFromFile for `fitBox`.
 QImage
-readImage(const QByteArray &data);
+readImage(const QByteArray &data, const QSize &fitBox = {});
 
 std::vector<std::string>
 roomVias(const std::string &roomid);

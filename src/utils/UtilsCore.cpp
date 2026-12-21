@@ -252,25 +252,84 @@ normalizeToSRgb(QImage &image)
     if (cs.isValid() && cs != srgb)
         image.convertToColorSpace(srgb);
 }
+
+// JPEGs decode at a reduced scale in libjpeg's DCT domain, which is much
+// cheaper in memory and time than a full decode. Only exact 1/2, 1/4 and 1/8
+// sizes are used: Qt's JPEG handler resamples libjpeg's output with
+// QImage::scaled() whenever it differs from the requested size, and an exact
+// divisor avoids that extra, softening step.
+QSize
+reducedJpegDecodeSize(QImageReader &reader, const QSize &fitBox)
+{
+    if (!fitBox.isValid() || fitBox.isEmpty() || reader.format() != "jpeg")
+        return {};
+
+    const QSize raw = reader.size();
+    if (raw.isEmpty())
+        return {};
+    // The decode happens before the EXIF orientation is applied, but the box
+    // is in display orientation.
+    const bool rotated    = reader.transformation() & QImageIOHandler::TransformationRotate90;
+    const QSize target    = (rotated ? raw.transposed() : raw).scaled(fitBox, Qt::KeepAspectRatio);
+    const QSize rawTarget = rotated ? target.transposed() : target;
+    if (rawTarget.isEmpty())
+        return {}; // An extreme aspect ratio fits to zero width or height.
+
+    for (const int k : {8, 4, 2}) {
+        if (raw.width() % k == 0 && raw.height() % k == 0 && raw.width() / k >= rawTarget.width() &&
+            raw.height() / k >= rawTarget.height())
+            return raw / k;
+    }
+    return {};
 }
 
+// `*reduced` tells whether a reduced decode was attempted, so the caller can
+// fall back to a full decode if it failed.
 QImage
-utils::readImageFromFile(const QString &filename)
+readWithReader(QImageReader &reader, const QSize &fitBox, bool *reduced = nullptr)
 {
-    QImageReader reader(filename);
     reader.setAutoTransform(true);
+    const QSize reducedSize = reducedJpegDecodeSize(reader, fitBox);
+    if (reducedSize.isValid())
+        reader.setScaledSize(reducedSize);
+    if (reduced)
+        *reduced = reducedSize.isValid();
     QImage image = reader.read();
     normalizeToSRgb(image);
     return image;
 }
+}
+
 QImage
-utils::readImage(const QByteArray &data)
+utils::readImageFromFile(const QString &filename, const QSize &fitBox)
 {
-    QBuffer buf;
-    buf.setData(data);
-    QImageReader reader(&buf);
-    reader.setAutoTransform(true);
-    QImage image = reader.read();
-    normalizeToSRgb(image);
+    // Each read has its own reader, so a failed decoder's state is freed
+    // before the full-size retry.
+    const auto readFrom = [&filename](const QSize &box, bool *reduced) {
+        QImageReader reader(filename);
+        return readWithReader(reader, box, reduced);
+    };
+    bool reduced = false;
+    QImage image = readFrom(fitBox, &reduced);
+    if (image.isNull() && reduced)
+        image = readFrom({}, nullptr);
+    return image;
+}
+
+QImage
+utils::readImage(const QByteArray &data, const QSize &fitBox)
+{
+    // Each read has its own reader, so a failed decoder's state is freed
+    // before the full-size retry.
+    const auto readFrom = [&data](const QSize &box, bool *reduced) {
+        QBuffer buf;
+        buf.setData(data);
+        QImageReader reader(&buf);
+        return readWithReader(reader, box, reduced);
+    };
+    bool reduced = false;
+    QImage image = readFrom(fitBox, &reduced);
+    if (image.isNull() && reduced)
+        image = readFrom({}, nullptr);
     return image;
 }

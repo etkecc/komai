@@ -176,31 +176,35 @@ MxcAnimatedImage::startDownload()
             movie.setCacheMode(decodedBytes <= 0 || decodedBytes > kCacheAllMaxDecodedBytes
                                  ? QMovie::CacheNone
                                  : QMovie::CacheAll);
-            if (play_ && movie.frameCount() > 1)
-                movie.start();
-            else {
-                movie.jumpToFrame(0);
-                movie.setPaused(true);
-            }
-
-            // If animated decode fails (despite mime type claiming it's animatable),
-            // report not-loaded so QML falls back to the regular static Image path.
+            // Decode frame 0 up front. If that fails (despite the MIME type claiming
+            // the media is animatable), report not-loaded so QML falls back to the
+            // regular static Image path. Only the frame number tells: jumpToFrame()
+            // reports success either way, and currentImage() keeps the previous
+            // movie's frame.
             bool canRenderMovie = movie.isValid();
-            if (canRenderMovie && movie.currentImage().isNull()) {
+            if (canRenderMovie) {
                 movie.jumpToFrame(0);
-                canRenderMovie = !movie.currentImage().isNull();
+                canRenderMovie = movie.currentFrameNumber() == 0;
             }
 
             // Keep static media on the regular Image path to avoid unnecessary QMovie usage.
             if (canRenderMovie && movie.frameCount() == 1)
                 canRenderMovie = false;
 
+            resumeOnShow_ = false;
             if (!canRenderMovie) {
                 komai::logging::ui()->warn(
                   "Animated media decode failed for event '{}', falling back to static image",
                   eventId_.toStdString());
                 movie.stop();
                 movie.setDevice(nullptr);
+            } else if (play_) {
+                // Unpausing keeps frame 0 on screen for its delay; start() would
+                // advance to frame 1 right away.
+                if (isVisible())
+                    movie.setPaused(false);
+                else
+                    resumeOnShow_ = true;
             }
 
             const bool loadedStateChanged = loaded_ != canRenderMovie;
@@ -295,6 +299,48 @@ MxcAnimatedImage::geometryChange(const QRectF &newGeometry, const QRectF &oldGeo
             imageDirty = true;
             update();
         }
+    }
+}
+
+void
+MxcAnimatedImage::setPlay(bool newPlay)
+{
+    if (play_ == newPlay)
+        return;
+
+    play_ = newPlay;
+    // loaded_ means an animated movie is installed. Asking the movie for its
+    // frameCount() instead can rescan the whole GIF after a loop.
+    if (!loaded_) {
+        movie.jumpToFrame(0);
+        movie.setPaused(true);
+    } else if (!play_) {
+        resumeOnShow_ = false;
+        movie.setPaused(true);
+    } else if (isVisible()) {
+        movie.setPaused(false);
+    } else {
+        resumeOnShow_ = true;
+    }
+    emit playChanged();
+}
+
+void
+MxcAnimatedImage::itemChange(ItemChange change, const ItemChangeData &value)
+{
+    QQuickItem::itemChange(change, value);
+
+    if (change != ItemVisibleHasChanged || !loaded_)
+        return;
+
+    if (!isVisible()) {
+        if (movie.state() == QMovie::Running) {
+            movie.setPaused(true);
+            resumeOnShow_ = true;
+        }
+    } else if (resumeOnShow_) {
+        resumeOnShow_ = false;
+        movie.setPaused(false);
     }
 }
 

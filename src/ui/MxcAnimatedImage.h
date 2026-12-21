@@ -62,21 +62,10 @@ public:
             emit roomChanged();
         }
     }
-    void setPlay(bool newPlay)
-    {
-        if (play_ != newPlay) {
-            play_ = newPlay;
-            if (movie.frameCount() > 1)
-                movie.setPaused(!play_);
-            else {
-                movie.jumpToFrame(0);
-                movie.setPaused(true);
-            }
-            emit playChanged();
-        }
-    }
+    void setPlay(bool newPlay);
 
     void geometryChange(const QRectF &newGeometry, const QRectF &oldGeometry) override;
+    void itemChange(ItemChange change, const ItemChangeData &value) override;
     QSGNode *updatePaintNode(QSGNode *oldNode,
                              QQuickItem::UpdatePaintNodeData *updatePaintNodeData) override;
 
@@ -110,4 +99,9 @@ private:
     int currentFrame = 0;
     bool imageDirty  = true;
     bool play_       = true;
+    // Hidden items (e.g. in pooled background timelines) keep the movie paused, as
+    // an uncached animation would otherwise keep decoding frames nobody sees. Set
+    // when the movie should play once the item is shown again; a movie that
+    // finished its loops while visible stays finished.
+    bool resumeOnShow_ = false;
 };

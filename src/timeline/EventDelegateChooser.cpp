@@ -613,8 +613,14 @@ EventDelegateChooser::DelegateIncubator::reset(QString id)
     for (const auto choice : std::as_const(chooser.choices_)) {
         const auto &choiceValue = choice->roleValues();
         if (choiceValue.contains(role) || choiceValue.empty()) {
+            // Clearing a Ready incubator drops the object without deleting it, and
+            // the chooser stays its QObject parent, so a reused delegate would keep
+            // every previous row's content alive. Clear first so the incubator never
+            // points at the deleted child, even if create() bails out early.
             if (auto child = qobject_cast<QQuickItem *>(object())) {
                 child->setParentItem(nullptr);
+                clear();
+                child->deleteLater();
             }
 
             choice->delegate()->create(*this, QQmlEngine::contextForObject(&chooser));

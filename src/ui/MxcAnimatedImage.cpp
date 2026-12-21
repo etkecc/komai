@@ -56,6 +56,9 @@ MxcAnimatedImage::startDownload()
     loaded_              = false;
     if (wasLoaded)
         emit loadedChanged();
+    // Downloads and the deferred decode setup outlive a rebind to another event
+    // (delegate reuse); each step checks that its load is still the current one.
+    ++loadGeneration_;
 
     movie.stop();
     movie.setDevice(nullptr);
@@ -98,8 +101,9 @@ MxcAnimatedImage::startDownload()
     QDir().mkpath(filename.path());
 
     QPointer<MxcAnimatedImage> self = this;
+    const auto generation           = loadGeneration_;
 
-    auto processBuffer = [this, mimeType, self](QIODevice &device) {
+    auto processBuffer = [this, mimeType, self, generation](QIODevice &device) {
         if (!self)
             return;
 
@@ -117,8 +121,8 @@ MxcAnimatedImage::startDownload()
             komai::logging::net()->error("Failed to setup animated image buffer: {}", e.what());
         }
 
-        QTimer::singleShot(0, this, [this, mimeType, self] {
-            if (!self)
+        QTimer::singleShot(0, this, [this, mimeType, self, generation] {
+            if (!self || loadGeneration_ != generation)
                 return;
 
             komai::logging::ui()->info("Preparing animated media buffer with size: {}, {}",
@@ -256,6 +260,7 @@ MxcAnimatedImage::startDownload()
     std::thread([handleId,
                  eventId = eventId_,
                  self,
+                 generation,
                  processData = std::move(processData)]() mutable {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
@@ -277,8 +282,10 @@ MxcAnimatedImage::startDownload()
         }
 
         QTimer::singleShot(
-          0, self, [self, processData = std::move(processData), data = *bytes]() mutable {
-              if (!self)
+          0,
+          self,
+          [self, generation, processData = std::move(processData), data = *bytes]() mutable {
+              if (!self || self->loadGeneration_ != generation)
                   return;
 
               processData(std::move(data));

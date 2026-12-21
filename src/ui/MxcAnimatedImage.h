@@ -103,5 +103,6 @@ private:
     // an uncached animation would otherwise keep decoding frames nobody sees. Set
     // when the movie should play once the item is shown again; a movie that
     // finished its loops while visible stays finished.
-    bool resumeOnShow_ = false;
+    bool resumeOnShow_      = false;
+    quint64 loadGeneration_ = 0;
 };

@@ -232,10 +232,7 @@ Item {
         id: _poolMemoryTrimTimer
 
         interval: 500
-        onTriggered: {
-            gc();
-            TimelineManager.trimProcessMemory();
-        }
+        onTriggered: TimelineManager.trimProcessMemory()
     }
 
     ComponentCatalog {

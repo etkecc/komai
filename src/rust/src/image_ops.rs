@@ -9,8 +9,8 @@
 //! hand Qt a pre-downscaled image produced here with a Lanczos3 filter (the
 //! same class Chromium uses), which recovers noticeably more edge detail.
 
-use image::RgbaImage;
 use image::imageops::{FilterType, resize};
+use image::{ImageBuffer, Rgba};
 
 /// Lanczos3-downscale a tightly packed RGBA8888 buffer to `dst_w` x `dst_h`.
 ///
@@ -33,7 +33,9 @@ pub fn lanczos_resize_rgba(
     if pixels.len() != expected {
         return Vec::new();
     }
-    let Some(src) = RgbaImage::from_raw(src_w, src_h, pixels.to_vec()) else {
+    // Borrow the caller's buffer: a copy would add a full-size allocation per
+    // resize (48 MB for a 12 MP photo).
+    let Some(src) = ImageBuffer::<Rgba<u8>, &[u8]>::from_raw(src_w, src_h, pixels) else {
         return Vec::new();
     };
     resize(&src, dst_w, dst_h, FilterType::Lanczos3).into_raw()

@@ -64,7 +64,13 @@ pub(super) async fn run_thread_timeline_loop(
         thread_id: parsed_thread_root_id.clone(),
     };
 
-    let timeline = match room.timeline_builder().with_focus(focus).build().await {
+    let timeline = match room
+        .timeline_builder()
+        .with_focus(focus)
+        .with_internal_id_prefix(super::super::timeline::new_timeline_item_id_prefix())
+        .build()
+        .await
+    {
         Ok(t) => Arc::new(t),
         Err(error) => {
             tracing::warn!(

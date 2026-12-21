@@ -111,10 +111,15 @@ pub fn build_room_timeline_snapshot(
             }
 
             if let Some(media_request) = media_request {
-                media_lookup.insert(summary.item_id.clone(), media_request.clone());
-                if !summary.event_id.is_empty() {
-                    media_lookup.insert(summary.event_id.clone(), media_request);
-                }
+                // Callers look media up by event id and fall back to the item id only
+                // while a local echo has none. Keying sent items by item id too would
+                // add entries on every timeline rebuild that nothing reads.
+                let key = if summary.event_id.is_empty() {
+                    &summary.item_id
+                } else {
+                    &summary.event_id
+                };
+                media_lookup.insert(key.clone(), media_request);
             }
             if let Some(reply_media_request) = reply_media_request {
                 if !summary.reply_event_id.is_empty() {

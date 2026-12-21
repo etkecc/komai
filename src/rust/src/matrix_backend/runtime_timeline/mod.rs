@@ -6,11 +6,15 @@ use super::*;
 use super::timeline_snapshot::{build_room_timeline_snapshot, build_timeline_media_request_parameters, collect_unavailable_reply_event_ids, compute_read_own_event_ids};
 use std::{
     collections::HashSet,
-    sync::OnceLock,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        LazyLock, OnceLock,
+    },
     time::{Duration as StdDuration, Instant},
 };
 use matrix_sdk::ruma::EventId;
 use matrix_sdk_ui::timeline::TimelineReadReceiptTracking;
+use rand::RngExt;
 
 fn is_truthy_env_value(name: &str) -> bool {
     std::env::var_os(name).is_some_and(|value| {
@@ -457,8 +461,28 @@ pub(crate) async fn build_room_timeline(
 ) -> Result<Timeline, matrix_sdk_ui::timeline::Error> {
     room.timeline_builder()
         .track_read_marker_and_receipts(TimelineReadReceiptTracking::MessageLikeEvents)
+        .with_internal_id_prefix(new_timeline_item_id_prefix())
         .build()
         .await
+}
+
+/// Prefix for the item ids of one new timeline instance.
+///
+/// The SDK numbers items per timeline from 0, while all of a handle's timelines share one
+/// media lookup that keys local echoes by item id. Without a prefix unique to the
+/// instance, an item id could resolve to another room's media, or to an older timeline's
+/// item after a rebuild. The random part makes repeats across runs unlikely.
+/// Item ids travel in `image://` URLs, so the prefix stays URL-safe.
+pub(crate) fn new_timeline_item_id_prefix() -> String {
+    static RUN: LazyLock<String> = LazyLock::new(|| {
+        rand::rng()
+            .sample_iter(rand::distr::Alphanumeric)
+            .take(8)
+            .map(char::from)
+            .collect()
+    });
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    format!("{}{}-", *RUN, NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
 /// Fetch a room's timeline with optional server-side backfill.
@@ -651,3 +675,20 @@ pub(super) fn publish_typing_state_if_changed(
 mod task_loop;
 
 use task_loop::run_room_timeline_loop;
+
+#[cfg(test)]
+mod tests {
+    use super::new_timeline_item_id_prefix;
+
+    #[test]
+    fn timeline_item_id_prefixes_are_unique_and_url_safe() {
+        let first = new_timeline_item_id_prefix();
+        let second = new_timeline_item_id_prefix();
+        assert_ne!(first, second);
+        for prefix in [&first, &second] {
+            assert!(prefix
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-'));
+        }
+    }
+}

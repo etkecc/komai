@@ -10,6 +10,17 @@ Item {
     required property var componentCatalog
     required property var timelineRoot
 
+    // A large photo's decode buffers or a video's playback buffers stay on the
+    // malloc free lists after the media overlay is gone, as nothing else reuses
+    // them soon. Trim a little after the overlay starts tearing down, which
+    // gives its window and render cleanup time to finish.
+    Timer {
+        id: mediaOverlayTrimTimer
+
+        interval: 500
+        onTriggered: TimelineManager.trimProcessMemory()
+    }
+
     Connections {
         function onOpenJoinRoomDialog() {
             timelineRoot.openCatalogDialog(componentCatalog.roomJoinDialog);
@@ -110,6 +121,7 @@ Item {
             dialog.raise();
             dialog.requestActivate();
             timelineRoot.destroyOnClose(dialog);
+            dialog.Component.destruction.connect(mediaOverlayTrimTimer.restart);
         }
         function onShowImagePackSettings(packlist, canCreateRoomPack) {
             timelineRoot.openCatalogDialog(componentCatalog.mediaImagePackSettingsDialog, {

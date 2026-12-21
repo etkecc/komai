@@ -815,6 +815,12 @@ ColumnLayout {
                         // remote echo arrives, so its presence alone is reliable.
                         readonly property bool isLocalEcho: transactionId.length > 0
 
+                        // The ListView only culls rows waiting in its reuse pool and
+                        // leaves them visible, so animations and players in them
+                        // would keep running. Hide them until they are reused.
+                        ListView.onPooled: visible = false
+                        ListView.onReused: visible = true
+
                         width: matrixTimelineList.width
                         readonly property real heuristicHeight: {
                             const lineH = Math.max(18, Math.round(Settings.uiFontSizePt * 1.8));

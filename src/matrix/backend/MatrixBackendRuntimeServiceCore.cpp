@@ -234,6 +234,12 @@ MatrixBackendRuntimeService::fetchRoomList(matrix_backend::BlockingCallContext c
         for (const auto &room : result)
             rooms.push_back(fromFfiRoomSummary(room));
         const QMutexLocker lock(&cachedRoomListSnapshotsMutex);
+        // A full snapshot push that landed while we fetched may carry changes our snapshot
+        // predates, and no further push would correct them. Each later sync change brings
+        // another full push, so the installed entry is the one to keep.
+        const auto installed = cachedRoomListSnapshots.constFind(handleId);
+        if (installed != cachedRoomListSnapshots.cend())
+            return *installed;
         cachedRoomListSnapshots.insert(handleId, rooms);
         return rooms;
     } catch (const std::exception &e) {

@@ -17,6 +17,9 @@ class MxcAnimatedImage : public QQuickItem
     QML_ELEMENT
     Q_PROPERTY(QObject *roomm READ room WRITE setRoom NOTIFY roomChanged REQUIRED)
     Q_PROPERTY(QString eventId READ eventId WRITE setEventId NOTIFY eventIdChanged)
+    // The row's mediaSourceKey: names the exact media to show, which an edit
+    // can replace under the same event id. Empty: the event's current media.
+    Q_PROPERTY(QString sourceKey READ sourceKey WRITE setSourceKey NOTIFY sourceKeyChanged)
     Q_PROPERTY(
       QString mimeTypeHint READ mimeTypeHint WRITE setMimeTypeHint NOTIFY mimeTypeHintChanged)
     Q_PROPERTY(bool animatable READ animatable NOTIFY animatableChanged)
@@ -27,6 +30,7 @@ public:
       : QQuickItem(parent)
     {
         connect(this, &MxcAnimatedImage::eventIdChanged, &MxcAnimatedImage::scheduleDownload);
+        connect(this, &MxcAnimatedImage::sourceKeyChanged, &MxcAnimatedImage::scheduleDownload);
         connect(this, &MxcAnimatedImage::roomChanged, &MxcAnimatedImage::scheduleDownload);
         connect(this, &MxcAnimatedImage::mimeTypeHintChanged, &MxcAnimatedImage::scheduleDownload);
         connect(&movie, &QMovie::frameChanged, this, &MxcAnimatedImage::newFrame);
@@ -39,6 +43,7 @@ public:
     bool loaded() const { return loaded_; }
     bool play() const { return play_; }
     QString eventId() const { return eventId_; }
+    QString sourceKey() const { return sourceKey_; }
     QString mimeTypeHint() const { return mimeTypeHint_; }
     QObject *room() const { return room_; }
     void setEventId(QString newEventId)
@@ -46,6 +51,13 @@ public:
         if (eventId_ != newEventId) {
             eventId_ = newEventId;
             emit eventIdChanged();
+        }
+    }
+    void setSourceKey(QString sourceKey)
+    {
+        if (sourceKey_ != sourceKey) {
+            sourceKey_ = std::move(sourceKey);
+            emit sourceKeyChanged();
         }
     }
     void setMimeTypeHint(QString mimeTypeHint)
@@ -73,6 +85,7 @@ public:
 signals:
     void roomChanged();
     void eventIdChanged();
+    void sourceKeyChanged();
     void mimeTypeHintChanged();
     void animatableChanged();
     void loadedChanged();
@@ -91,8 +104,8 @@ private slots:
 private:
     QObject *room_ = nullptr;
     QString eventId_;
+    QString sourceKey_;
     QString mimeTypeHint_;
-    QString filename_;
     bool animatable_ = false;
     bool loaded_     = false;
     QBuffer buffer;

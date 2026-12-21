@@ -2831,7 +2831,7 @@ Bạn có thể tùy chọn cung cấp lý do để người khác chấp nhận
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>Trình phát bên ngoài</translation>
     </message>
@@ -3762,7 +3762,7 @@ Bạn có thể tùy chọn cung cấp lý do để người khác chấp nhận
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>Hiển thị</translation>
     </message>

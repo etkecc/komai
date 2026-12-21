@@ -175,14 +175,18 @@ MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
   matrix_backend::BlockingCallContext context,
   uint64_t handleId,
   const QString &itemId,
+  const QString &sourceKey,
   QString *errorOut)
 {
     try {
         const auto result = invokeRuntimeWorkerCall(
           "matrix_fetch_active_room_timeline_media_content_with_progress",
-          [context, handleId, &itemId]() {
+          [context, handleId, &itemId, &sourceKey]() {
               return ::komai::rust::matrix_fetch_active_room_timeline_media_content_with_progress(
-                matrix_backend::toRustBlockingContext(context), handleId, itemId.toStdString());
+                matrix_backend::toRustBlockingContext(context),
+                handleId,
+                itemId.toStdString(),
+                sourceKey.toStdString());
           });
         QByteArray data;
         data.reserve(static_cast<qsizetype>(result.size()));

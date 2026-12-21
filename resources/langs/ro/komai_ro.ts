@@ -2841,7 +2841,7 @@ Poți opțional oferi un motiv pentru ca alții să îți accepte cererea:</tran
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>Player extern</translation>
     </message>
@@ -3774,7 +3774,7 @@ Poți opțional oferi un motiv pentru ca alții să îți accepte cererea:</tran
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>Afișează</translation>
     </message>

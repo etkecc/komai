@@ -15,6 +15,8 @@ Item {
     required property string blurhash
     required property string eventId
     required property string mimetype
+    // Digest of the media source; an edit that replaces the media changes it.
+    property string mediaSourceKey: ""
     required property int containerHeight
 
     property double divisor: EventDelegateChooser.isReply ? 10 : 4
@@ -49,6 +51,7 @@ Item {
         blurhash: root.blurhash
         eventId: root.eventId
         mimeType: root.mimetype
+        mediaSourceKey: root.mediaSourceKey
         roomContext: root.roomContext
         revealEnabled: !EventDelegateChooser.isReply
     }

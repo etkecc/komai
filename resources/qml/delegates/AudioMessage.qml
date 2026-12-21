@@ -18,6 +18,8 @@ Item {
     required property string filename
     required property string filesize
     required property string mimetype
+    // Digest of the media source; an edit that replaces the media changes it.
+    property string mediaSourceKey: ""
     property bool isVoiceMessage: false
     property var waveform: []
     readonly property var roomContext: roomAdapter
@@ -61,6 +63,7 @@ Item {
             filename: content.filename
             filesize: content.filesize
             mimetype: content.mimetype
+            mediaSourceKey: content.mediaSourceKey
             isVoiceMessage: content.isVoiceMessage
             waveform: content.waveform
         }

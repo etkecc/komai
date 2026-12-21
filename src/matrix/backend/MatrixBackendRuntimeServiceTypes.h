@@ -406,7 +406,9 @@ struct MatrixTimelineItem
     uint64_t mediaDurationMs = 0;
     uint64_t mediaSizeBytes  = 0;
     QString blurhash;
-    bool mediaIsEncrypted     = false;
+    bool mediaIsEncrypted = false;
+    // Digest of the media source (see TimelineMediaDescriptor::sourceKey).
+    QString mediaSourceKey;
     bool thumbnailIsEncrypted = false;
     bool isVoiceMessage       = false;
     QList<float> waveform;

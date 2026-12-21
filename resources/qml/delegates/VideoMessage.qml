@@ -23,6 +23,8 @@ Item {
     required property string filesize
     required property int filesizeBytes
     required property string mimetype
+    // Digest of the media source; an edit that replaces the media changes it.
+    property string mediaSourceKey: ""
 
     readonly property bool isGifVideo: Settings.timelineMediaAutoplayGifVideos
         && content.filesizeBytes > 0
@@ -71,6 +73,7 @@ Item {
                 filename: content.filename
                 filesize: content.filesize
                 mimetype: content.mimetype
+                mediaSourceKey: content.mediaSourceKey
             }
         }
     }
@@ -91,6 +94,7 @@ Item {
                 url: content.url
                 thumbnailUrl: content.thumbnailUrl
                 mimetype: content.mimetype
+                mediaSourceKey: content.mediaSourceKey
             }
         }
     }

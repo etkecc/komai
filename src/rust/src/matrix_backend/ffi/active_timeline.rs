@@ -261,12 +261,13 @@ pub(crate) fn matrix_fetch_active_room_timeline_media_content_with_progress(
     context: ffi::MatrixFfiBlockingContext,
     handle_id: u64,
     item_id: &str,
+    source_key: &str,
 ) -> Result<Vec<u8>, String> {
     ffi_block_on(
         context,
         "matrix_fetch_active_room_timeline_media_content_with_progress",
         matrix_backend::runtime::fetch_active_room_timeline_media_content_with_progress(
-            handle_id, item_id,
+            handle_id, item_id, source_key,
         ),
     )
 }

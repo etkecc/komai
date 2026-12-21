@@ -2836,7 +2836,7 @@ Se o problema persistir, pode terminar sessão e iniciar sessão novamente, mas 
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>Leitor externo</translation>
     </message>
@@ -3768,7 +3768,7 @@ Se o problema persistir, pode terminar sessão e iniciar sessão novamente, mas 
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>Mostrar</translation>
     </message>

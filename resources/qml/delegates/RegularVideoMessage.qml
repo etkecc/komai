@@ -22,6 +22,7 @@ Item {
     required property string filename
     required property string filesize
     required property string mimetype
+    property string mediaSourceKey: ""
 
     property double divisor: EventDelegateChooser.isReply ? 10 : 4
     property int tempWidth: originalWidth < 1 ? 400 : originalWidth
@@ -46,6 +47,7 @@ Item {
         roomm: roomContext
         eventId: content.eventId
         mimeTypeHint: content.mimetype
+        sourceKey: content.mediaSourceKey
         videoOutput: videoOutput
         muted: true
         volume: 1.0

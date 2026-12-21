@@ -18,6 +18,7 @@ Item {
     required property string url
     required property string thumbnailUrl
     required property string mimetype
+    property string mediaSourceKey: ""
 
     property double divisor: EventDelegateChooser.isReply ? 10 : 4
     property int tempWidth: originalWidth < 1 ? 400 : originalWidth
@@ -38,11 +39,14 @@ Item {
         roomm: roomContext
         eventId: content.eventId
         mimeTypeHint: content.mimetype
+        sourceKey: content.mediaSourceKey
         videoOutput: gifVideoOutput
         skipAudioOutput: true
         muted: true
         volume: 0.0
 
+        // An edit replaced the clip.
+        onSourceReplaced: Qt.callLater(content.loadIfShown)
         onMediaStatusChanged: {
             // Stopping a player while hiding it can report LoadedMedia again.
             if (content.visible
@@ -138,11 +142,16 @@ Item {
     // timeline's reuse pool are hidden too.
     onVisibleChanged: {
         if (visible)
-            gifMedia.startDownload();
+            Qt.callLater(content.loadIfShown);
         else
             gifMedia.killPlayback();
     }
-    Component.onCompleted: {
+    Component.onCompleted: Qt.callLater(content.loadIfShown)
+
+    // Every load goes through here, queued: several triggers in one pass
+    // (shown, created, clip replaced) load once, after the row's bindings
+    // settled, and only if the row is still shown by then.
+    function loadIfShown() {
         if (visible)
             gifMedia.startDownload();
     }

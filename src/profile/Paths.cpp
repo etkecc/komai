@@ -387,6 +387,21 @@ sharedMediaDirectory(QStringView profileId)
     return mediaRoot(profileId) + QStringLiteral("/shared");
 }
 
+QString
+timelineMediaDirectory(QStringView profileId)
+{
+    return mediaRoot(profileId) + QStringLiteral("/timeline");
+}
+
+QString
+timelineMediaFile(QStringView profileId, QStringView sourceKey)
+{
+    static const QRegularExpression hexDigest(QStringLiteral("^[0-9a-f]{64}$"));
+    if (!hexDigest.matchView(sourceKey).hasMatch())
+        return {};
+    return timelineMediaDirectory(profileId) + u'/' + sourceKey.toString();
+}
+
 static QString
 mediaDirectoryForContext(QStringView profileId, QStringView roomId)
 {

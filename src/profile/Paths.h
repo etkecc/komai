@@ -105,6 +105,18 @@ roomMediaDirectory(QStringView profileId, QStringView roomId);
 QString
 sharedMediaDirectory(QStringView profileId);
 
+/// Directory of the timelineMediaFile() entries.
+QString
+timelineMediaDirectory(QStringView profileId);
+
+/// Cache path for a timeline item's full file (played media, animated images),
+/// named after the digest of its media source (a row's mediaSourceKey): every
+/// view of the same media shares one file, and an edited item never resolves
+/// to its old one. Profile-wide, no suffix (FFmpeg and the image readers detect
+/// the format from the content). Empty unless sourceKey is a hex SHA-256.
+QString
+timelineMediaFile(QStringView profileId, QStringView sourceKey);
+
 /// Cache path for a downloaded media file.
 /// If roomId is non-empty the file is placed under the room's directory,
 /// otherwise under the shared directory.

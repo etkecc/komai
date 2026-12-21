@@ -116,6 +116,9 @@ public:
         // ongoing/ended + Join state. A model role (not a var-typed binding to
         // latestRtcNotificationEventId) so it updates reactively via dataChanged.
         IsLatestCallNotification,
+        // Digest of the row's media source, for full-file media loads (see
+        // MatrixBackendRuntimeService::TimelineMediaDescriptor).
+        MediaSourceKey,
     };
 
     explicit MatrixTimelineModel(QObject *parent = nullptr);

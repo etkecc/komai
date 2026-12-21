@@ -110,16 +110,31 @@ pub(crate) fn matrix_start_media_proxy(handle_id: u64) -> Result<u16, String> {
     matrix_backend::runtime::start_media_proxy(handle_id)
 }
 
-pub(crate) fn matrix_is_timeline_media_encrypted(handle_id: u64, item_id: &str) -> bool {
-    matrix_backend::runtime::is_timeline_media_encrypted(handle_id, item_id)
+pub(crate) fn matrix_timeline_media_descriptor(
+    handle_id: u64,
+    item_id: &str,
+    source_key: &str,
+) -> Result<ffi::MatrixTimelineMediaDescriptor, String> {
+    let descriptor =
+        matrix_backend::runtime::timeline_media_descriptor(handle_id, item_id, source_key)?;
+    Ok(ffi::MatrixTimelineMediaDescriptor {
+        source_key: descriptor.source_key,
+        encrypted: descriptor.encrypted,
+    })
 }
 
 pub(crate) fn matrix_register_timeline_media_proxy_url(
     handle_id: u64,
     item_id: &str,
+    source_key: &str,
     file_extension: &str,
 ) -> Result<String, String> {
-    matrix_backend::runtime::register_timeline_media_proxy_url(handle_id, item_id, file_extension)
+    matrix_backend::runtime::register_timeline_media_proxy_url(
+        handle_id,
+        item_id,
+        source_key,
+        file_extension,
+    )
 }
 
 pub(crate) fn matrix_unregister_timeline_media_proxy_url(handle_id: u64, url: &str) {

@@ -370,6 +370,7 @@ MxcImageProvider::MxcImageProvider()
 
             // Purge shared media
             purgeMediaDir(app_paths::cache::sharedMediaDirectory(profile));
+            purgeFilesInDir(app_paths::cache::timelineMediaDirectory(profile));
 
             // Purge per-room media and remove empty room directories
             const auto roomsRoot = app_paths::cache::mediaRoot(profile) + QStringLiteral("/rooms");
@@ -533,11 +534,24 @@ MxcImageProvider::download(const QString &id,
             const auto fetchHeight = fullQuality ? 0 : requestedHeight;
             const auto itemId      = providerIdToMatrixTimelineItemId(id);
 
+            // A full-file fetch takes the item's current media once and asks for
+            // exactly that media, so an animated image attaching to it below
+            // gets the bytes its own descriptor names. Without a descriptor the
+            // item has no media, and the fetch fails as it would.
+            const bool fullFile = fetchWidth <= 0 && fetchHeight <= 0;
+            QString sourceKey;
+            if (fullFile) {
+                if (const auto descriptor =
+                      komai::MatrixBackendRuntimeService::timelineMediaDescriptor(*handleId,
+                                                                                  itemId))
+                    sourceKey = descriptor->sourceKey;
+            }
+
             // Byte-fetch coalescing key: identical (handle, item, fetch-size, crop)
             // fetches share one download. The overlay's imgRest and imgFull both
             // fetch 0x0 here, so they collapse onto a single network round-trip.
-            const QString fetchKey =
-              komai::media::inflightFetchKey(*handleId, itemId, fetchWidth, fetchHeight, crop);
+            const QString fetchKey = komai::media::inflightFetchKey(
+              *handleId, itemId, fetchWidth, fetchHeight, crop, sourceKey);
 
             // Per-request post-fetch processing (decode + colour-manage + optional
             // Lanczos downscale + optional corner clip), shared by the fetch leader
@@ -617,53 +631,59 @@ MxcImageProvider::download(const QString &id,
             if (!isLeader)
                 return;
 
-            QThreadPool::globalInstance()->start(
-              [fetchKey, deliver, id, handleId, fetchWidth, fetchHeight, crop, itemId] {
-                  using clk          = std::chrono::steady_clock;
-                  const auto tStart  = clk::now();
-                  const auto context = komai::matrix_backend::blockingCallContext();
-                  QString error;
-                  std::optional<QByteArray> data;
-                  if (shouldSimulateMediaFailure())
-                      error =
-                        QStringLiteral("simulated media failure (KOMAI_DEBUG_MEDIA_FAIL_RATE)");
-                  else if (fetchWidth <= 0 && fetchHeight <= 0)
-                      // Full-file fetch (the overlay's full-quality path):
-                      // fetches the same MediaFormat::File request but reports
-                      // download progress, so the overlay can show a real
-                      // percentage via MediaDownloadProgressWatcher.
-                      data = komai::MatrixBackendRuntimeService::
-                        fetchActiveRoomTimelineMediaContentWithProgress(
-                          context, *handleId, itemId, &error);
-                  else
-                      data =
-                        komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContent(
-                          context, *handleId, itemId, fetchWidth, fetchHeight, crop, &error);
-                  const auto fetchMs =
-                    std::chrono::duration_cast<std::chrono::milliseconds>(clk::now() - tStart)
-                      .count();
+            QThreadPool::globalInstance()->start([fetchKey,
+                                                  deliver,
+                                                  id,
+                                                  handleId,
+                                                  fetchWidth,
+                                                  fetchHeight,
+                                                  crop,
+                                                  itemId,
+                                                  fullFile,
+                                                  sourceKey] {
+                using clk          = std::chrono::steady_clock;
+                const auto tStart  = clk::now();
+                const auto context = komai::matrix_backend::blockingCallContext();
+                QString error;
+                std::optional<QByteArray> data;
+                if (shouldSimulateMediaFailure())
+                    error = QStringLiteral("simulated media failure (KOMAI_DEBUG_MEDIA_FAIL_RATE)");
+                else if (fullFile)
+                    // Full-file fetch (the overlay's full-quality path):
+                    // fetches the same MediaFormat::File request but reports
+                    // download progress, so the overlay can show a real
+                    // percentage via MediaDownloadProgressWatcher.
+                    data = komai::MatrixBackendRuntimeService::
+                      fetchActiveRoomTimelineMediaContentWithProgress(
+                        context, *handleId, itemId, sourceKey, &error);
+                else
+                    data = komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContent(
+                      context, *handleId, itemId, fetchWidth, fetchHeight, crop, &error);
+                const auto fetchMs =
+                  std::chrono::duration_cast<std::chrono::milliseconds>(clk::now() - tStart)
+                    .count();
 
-                  if (!data || data->isEmpty()) {
-                      const auto backoffSeconds = mediaFetchBackoff().recordFailure(id);
-                      komai::logging::net()->warn(
-                        "Failed to fetch matrix-sdk active timeline media {} via backend handle "
-                        "{}: {} — retrying in no less than {}s",
-                        itemId.toStdString(),
-                        *handleId,
-                        error.toStdString(),
-                        backoffSeconds);
-                  } else {
-                      mediaFetchBackoff().recordSuccess(id);
-                  }
+                if (!data || data->isEmpty()) {
+                    const auto backoffSeconds = mediaFetchBackoff().recordFailure(id);
+                    komai::logging::net()->warn(
+                      "Failed to fetch matrix-sdk active timeline media {} via backend handle "
+                      "{}: {} — retrying in no less than {}s",
+                      itemId.toStdString(),
+                      *handleId,
+                      error.toStdString(),
+                      backoffSeconds);
+                } else {
+                    mediaFetchBackoff().recordSuccess(id);
+                }
 
-                  // Hand the fetched bytes (or the failure) to every coalesced
-                  // waiter — each on its own decode task — then do our own.
-                  const auto waiters = komai::media::inflightByteFetches().finish(fetchKey);
-                  for (const auto &w : waiters)
-                      w(data, error);
+                // Hand the fetched bytes (or the failure) to every coalesced
+                // waiter — each on its own decode task — then do our own.
+                const auto waiters = komai::media::inflightByteFetches().finish(fetchKey);
+                for (const auto &w : waiters)
+                    w(data, error);
 
-                  deliver(data, fetchMs);
-              });
+                deliver(data, fetchMs);
+            });
             return;
         }
 

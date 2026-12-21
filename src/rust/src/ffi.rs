@@ -895,6 +895,12 @@ mod bridge {
         status_message: String,
     }
 
+    struct MatrixTimelineMediaDescriptor {
+        // Digest of the media source; names the item's full-file cache entry.
+        source_key: String,
+        encrypted: bool,
+    }
+
     struct MatrixMediaDownloadProgress {
         received_bytes: u64,
         // 0 while the total is unknown (no Content-Length and no event info size).
@@ -1834,10 +1840,15 @@ mod bridge {
         fn matrix_logout_backend(context: MatrixFfiBlockingContext, handle_id: u64) -> Result<()>;
         fn matrix_stop_backend(handle_id: u64) -> Result<()>;
         fn matrix_start_media_proxy(handle_id: u64) -> Result<u16>;
-        fn matrix_is_timeline_media_encrypted(handle_id: u64, item_id: &str) -> bool;
+        fn matrix_timeline_media_descriptor(
+            handle_id: u64,
+            item_id: &str,
+            source_key: &str,
+        ) -> Result<MatrixTimelineMediaDescriptor>;
         fn matrix_register_timeline_media_proxy_url(
             handle_id: u64,
             item_id: &str,
+            source_key: &str,
             file_extension: &str,
         ) -> Result<String>;
         fn matrix_unregister_timeline_media_proxy_url(handle_id: u64, url: &str);
@@ -2374,6 +2385,7 @@ mod bridge {
             context: MatrixFfiBlockingContext,
             handle_id: u64,
             item_id: &str,
+            source_key: &str,
         ) -> Result<Vec<u8>>;
         fn matrix_active_timeline_media_download_progress(
             handle_id: u64,

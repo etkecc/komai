@@ -606,6 +606,7 @@ MatrixTimelineModel::data(const QModelIndex &index, int role) const
         return prev >= 0 ? items_.at(prev).itemKind : QString();
     }
     case DeliveryState:      return item.deliveryState;
+    case MediaSourceKey:     return item.mediaSourceKey;
     case SendError:          return item.sendError;
     case IsRecoverable:      return item.isRecoverable;
     case IsThreadRoot:       return item.isThreadRoot;
@@ -778,6 +779,7 @@ MatrixTimelineModel::roleNames() const
       {MatrixEventType, "matrixEventType"},
       {TombstoneReplacementRoomId, "tombstoneReplacementRoomId"},
       {IsLatestCallNotification, "isLatestCallNotification"},
+      {MediaSourceKey, "mediaSourceKey"},
     };
 }
 
@@ -917,6 +919,7 @@ MatrixTimelineModel::previewDataForEvent(const QString &eventId, const QString &
                            item.cachedStateEventIconColorCategory);
         previewData.insert(QStringLiteral("isOnlyEmoji"), item.cachedEmojiOnlyCount);
         previewData.insert(QStringLiteral("url"), item.mediaUrl);
+        previewData.insert(QStringLiteral("mediaSourceKey"), item.mediaSourceKey);
         previewData.insert(QStringLiteral("thumbnailUrl"), item.thumbnailUrl);
         previewData.insert(QStringLiteral("duration"),
                            static_cast<qulonglong>(item.mediaDurationMs));
@@ -1192,11 +1195,12 @@ MatrixTimelineModel::applyRedactedPresentation(MatrixTimelineItem &item) const
     item.thumbnailUrl.clear();
     item.fileName.clear();
     item.mimeType.clear();
-    item.mediaWidth           = 0;
-    item.mediaHeight          = 0;
-    item.mediaDurationMs      = 0;
-    item.mediaSizeBytes       = 0;
-    item.mediaIsEncrypted     = false;
+    item.mediaWidth       = 0;
+    item.mediaHeight      = 0;
+    item.mediaDurationMs  = 0;
+    item.mediaSizeBytes   = 0;
+    item.mediaIsEncrypted = false;
+    item.mediaSourceKey.clear();
     item.thumbnailIsEncrypted = false;
     item.isVoiceMessage       = false;
     item.waveform.clear();

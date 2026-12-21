@@ -17,6 +17,7 @@ Item {
     required property string blurhash
     required property string eventId
     property string mimeType: ""
+    property string mediaSourceKey: ""
     property var roomContext: null
     property bool showImage: roomContext && typeof roomContext.showImage === "function"
         ? roomContext.showImage()
@@ -222,6 +223,7 @@ Item {
             visible: loaded
             roomm: surface.roomContext
             mimeTypeHint: surface.mimeType
+            sourceKey: surface.mediaSourceKey
             play: !Settings.timelineMediaAnimateOnHover || surface.hovered
             eventId: surface.showImage ? surface.eventId : ""
 

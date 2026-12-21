@@ -166,20 +166,32 @@ MatrixBackendRuntimeService::startMediaProxy(uint64_t handleId)
     }
 }
 
-bool
-MatrixBackendRuntimeService::isTimelineMediaEncrypted(uint64_t handleId, const QString &itemId)
+std::optional<MatrixBackendRuntimeService::TimelineMediaDescriptor>
+MatrixBackendRuntimeService::timelineMediaDescriptor(uint64_t handleId,
+                                                     const QString &itemId,
+                                                     const QString &sourceKey)
 {
-    return ::komai::rust::matrix_is_timeline_media_encrypted(handleId, itemId.toStdString());
+    try {
+        const auto descriptor = ::komai::rust::matrix_timeline_media_descriptor(
+          handleId, itemId.toStdString(), sourceKey.toStdString());
+        return TimelineMediaDescriptor{
+          .sourceKey = QString::fromStdString(std::string(descriptor.source_key)),
+          .encrypted = descriptor.encrypted,
+        };
+    } catch (const std::exception &) {
+        return std::nullopt;
+    }
 }
 
 std::optional<QString>
 MatrixBackendRuntimeService::registerTimelineMediaProxyUrl(uint64_t handleId,
                                                            const QString &itemId,
+                                                           const QString &sourceKey,
                                                            const QString &extension)
 {
     try {
         auto url = ::komai::rust::matrix_register_timeline_media_proxy_url(
-          handleId, itemId.toStdString(), extension.toStdString());
+          handleId, itemId.toStdString(), sourceKey.toStdString(), extension.toStdString());
         return QString::fromStdString(std::string(url));
     } catch (const std::exception &) {
         return std::nullopt;

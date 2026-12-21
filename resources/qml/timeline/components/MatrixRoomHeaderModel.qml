@@ -129,6 +129,7 @@ QtObject {
                 "filesize": humanReadableMediaSize,
                 "filesizeBytes": Math.round(Number(item.filesizeBytes || 0)),
                 "mimetype": String(item.mimetype || ""),
+                "mediaSourceKey": String(item.mediaSourceKey || ""),
                 "thumbnailUrl": String(item.thumbnailUrl || ""),
                 "originalWidth": mediaWidth,
                 "originalHeight": mediaHeight,
@@ -147,6 +148,7 @@ QtObject {
                 "filesize": humanReadableMediaSize,
                 "fileTypeIconSource": Komai.fileTypeIconSource(String(item.mimetype || "")),
                 "mimetype": String(item.mimetype || ""),
+                "mediaSourceKey": String(item.mediaSourceKey || ""),
                 "duration": Math.round(Number(item.duration || 0))
             });
         }

@@ -87,16 +87,24 @@ inflightByteFetches()
 }
 
 // Identical (handle, item, fetch size, crop) fetches share one download. A 0x0
-// fetch size is the full original file.
+// fetch size is the full original file of the media sourceKey names (see
+// MatrixBackendRuntimeService::timelineMediaDescriptor()); the key is part of
+// the fetch identity, so a load after an edit never receives the old media.
 inline QString
-inflightFetchKey(quint64 handleId, const QString &itemId, int width, int height, bool crop)
+inflightFetchKey(quint64 handleId,
+                 const QString &itemId,
+                 int width,
+                 int height,
+                 bool crop,
+                 const QString &sourceKey = {})
 {
-    return QStringLiteral("%1|%2|%3x%4|%5")
+    return QStringLiteral("%1|%2|%3x%4|%5|%6")
       .arg(static_cast<qulonglong>(handleId))
       .arg(itemId)
       .arg(width)
       .arg(height)
-      .arg(crop ? 1 : 0);
+      .arg(crop ? 1 : 0)
+      .arg(sourceKey);
 }
 
 }

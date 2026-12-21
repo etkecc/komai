@@ -22,6 +22,8 @@ Rectangle {
     required property string filename
     required property string filesize
     required property string mimetype
+    // Digest of the media source; an edit that replaces the media changes it.
+    property string mediaSourceKey: ""
     property bool isVoiceMessage: false
     property var waveform: []
 
@@ -239,7 +241,10 @@ Rectangle {
         InlineAudioPlaybackRegistry.activate(root);
         autoPlayPending = true;
         mediaPlayer.ensureAudioReady();
-        mediaPlayer.startDownload();
+        // A load already running (such as the download after a failed stream)
+        // plays once it is ready.
+        if (!mediaPlayer.buffering)
+            mediaPlayer.startDownload();
     }
 
     function deactivateForAnotherPlayback()
@@ -309,9 +314,14 @@ Rectangle {
         roomm: root.room
         eventId: root.eventId
         mimeTypeHint: root.mimetype
+        sourceKey: root.mediaSourceKey
         muted: root.muted
         volume: root.desiredVolume
 
+        // Other audio now (an edit, or the player reused for another event):
+        // the pending load was dropped, a click starts the new one.
+        onSourceReplaced: root.autoPlayPending = false
+        onEventIdChanged: root.autoPlayPending = false
         onMediaStatusChanged: {
             if (!root.autoPlayPending)
                 return;

@@ -2856,7 +2856,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>مشغّل خارجي</translation>
     </message>
@@ -3792,7 +3792,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>عرض</translation>
     </message>

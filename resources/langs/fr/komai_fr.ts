@@ -2836,7 +2836,7 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>Lecteur externe</translation>
     </message>
@@ -3768,7 +3768,7 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>

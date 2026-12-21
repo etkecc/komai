@@ -35,14 +35,29 @@ public:
     /// Start the local media streaming proxy. Returns the listening port.
     static std::optional<uint16_t> startMediaProxy(uint64_t handleId);
 
-    /// Check whether a timeline media item uses encryption (cannot be streamed).
-    static bool isTimelineMediaEncrypted(uint64_t handleId, const QString &itemId);
+    struct TimelineMediaDescriptor
+    {
+        // Digest of a media source (a row's mediaSourceKey). Names the full-file
+        // cache entry; the full-file calls below given it return exactly that
+        // media, whatever the item shows by then.
+        QString sourceKey;
+        // Encrypted media can't be streamed through the proxy.
+        bool encrypted = false;
+    };
 
-    /// Register a timeline media item for proxy streaming.
-    /// Returns the proxy URL on success, or std::nullopt if the item is encrypted,
-    /// not found, or the proxy is not running.
+    /// Describes the media sourceKey names or, with an empty sourceKey, the
+    /// item's current media; std::nullopt if the runtime has no such media.
+    static std::optional<TimelineMediaDescriptor>
+    timelineMediaDescriptor(uint64_t handleId,
+                            const QString &itemId,
+                            const QString &sourceKey = {});
+
+    /// Register the media sourceKey names (see timelineMediaDescriptor()) for
+    /// proxy streaming. Returns the proxy URL on success, or std::nullopt if the
+    /// media is encrypted, not found, or the proxy is not running.
     static std::optional<QString> registerTimelineMediaProxyUrl(uint64_t handleId,
                                                                 const QString &itemId,
+                                                                const QString &sourceKey,
                                                                 const QString &extension);
 
     /// Release a URL returned by registerTimelineMediaProxyUrl once playback no
@@ -881,12 +896,14 @@ public:
                                         QString *errorOut = nullptr);
 
     // Full-size variant of fetchActiveRoomTimelineMediaContent whose download
-    // publishes (received, total) progress, readable while the call is in
-    // flight via activeTimelineMediaDownloadProgress().
+    // publishes (received, total) progress for itemId, readable while the call
+    // is in flight via activeTimelineMediaDownloadProgress(). Fetches the media
+    // sourceKey names (see timelineMediaDescriptor()).
     static std::optional<QByteArray>
     fetchActiveRoomTimelineMediaContentWithProgress(matrix_backend::BlockingCallContext context,
                                                     uint64_t handleId,
                                                     const QString &itemId,
+                                                    const QString &sourceKey,
                                                     QString *errorOut = nullptr);
 
     // (receivedBytes, totalBytes) of an in-flight progress-tracked media

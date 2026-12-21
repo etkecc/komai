@@ -5,7 +5,6 @@
 
 #include "MxcMediaProxy.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QMediaMetaData>
@@ -33,21 +32,6 @@ currentMatrixRuntimeHandleId()
 {
     auto *mainWindow = MainWindow::instance();
     return mainWindow ? mainWindow->matrixBackendHandleId() : 0;
-}
-
-QString
-roomContextRoomId(QObject *roomContext)
-{
-    return roomContext ? roomContext->property("roomId").toString().trimmed() : QString{};
-}
-
-QString
-matrixRuntimeMediaCacheKey(const QString &roomId, const QString &itemId)
-{
-    const auto digest =
-      QCryptographicHash::hash((roomId + u':' + itemId).toUtf8(), QCryptographicHash::Sha256)
-        .toHex();
-    return QString::fromUtf8(digest);
 }
 }
 
@@ -178,6 +162,46 @@ MxcMediaProxy::MxcMediaProxy(QObject *parent)
             &MxcMediaProxy::pause);
 }
 
+void
+MxcMediaProxy::setSourceKey(QString sourceKey)
+{
+    if (sourceKey_ == sourceKey)
+        return;
+
+    const bool hadSource = !sourceKey_.isEmpty();
+    sourceKey_           = std::move(sourceKey);
+    // The row now shows other media (an edit).
+    if (hadSource)
+        unloadMedia();
+    emit sourceKeyChanged();
+    if (hadSource)
+        emit sourceReplaced();
+}
+
+void
+MxcMediaProxy::setEventId(QString newEventId)
+{
+    if (eventId_ == newEventId)
+        return;
+
+    eventId_ = std::move(newEventId);
+    unloadMedia();
+    emit eventIdChanged();
+}
+
+void
+MxcMediaProxy::unloadMedia()
+{
+    // Also before the media finished loading: a pending download's completion
+    // and the streaming fallback state belong to the old media.
+    killPlayback();
+    loadDescriptor_.reset();
+    if (!localFile_.isEmpty()) {
+        localFile_.clear();
+        emit loadedChanged();
+    }
+}
+
 bool
 MxcMediaProxy::fallBackToFullDownload()
 {
@@ -188,15 +212,21 @@ MxcMediaProxy::fallBackToFullDownload()
 
     komai::logging::ui()->info("Streaming failed, falling back to full download");
     streamingWatchdog_.stop();
-    streamingFallbackAttempted_  = true;
-    streaming_                   = false;
+    streamingFallbackAttempted_ = true;
+    streaming_                  = false;
+    // Not loaded again until the download plays: a click on an inline player
+    // must load the media, not play an empty source.
+    emit loadedChanged();
     streamingLoadStarted_        = false;
     resumePositionAfterFallback_ = playbackState() == QMediaPlayer::PlayingState ? position() : -1;
     setRecoveringFromStreamingFallback(true);
     stop();
     setSource(QUrl());
     releaseProxyUrl();
-    startDownload(false); // keeps buffering active through the download
+    // The same media the stream played, whatever the row shows by now. Keeps
+    // buffering active through the download.
+    if (loadDescriptor_)
+        loadMedia(*loadDescriptor_, false);
     return true;
 }
 
@@ -264,37 +294,47 @@ MxcMediaProxy::startDownload(bool onlyCached)
     if (eventId_.isEmpty())
         return;
 
+    const auto handleId   = currentMatrixRuntimeHandleId();
+    const auto descriptor = handleId == 0
+                              ? std::nullopt
+                              : komai::MatrixBackendRuntimeService::timelineMediaDescriptor(
+                                  handleId, eventId_, sourceKey_);
+    if (!descriptor) {
+        ++loadGeneration_;
+        komai::logging::net()->warn(
+          "No timeline media for event '{}' (runtime handle {})", eventId_.toStdString(), handleId);
+        setBuffering(false);
+        return;
+    }
+    // Every step of this load (cache file, stream, download fallback) uses
+    // this one descriptor.
+    loadDescriptor_ = *descriptor;
+    loadMedia(*descriptor, onlyCached);
+}
+
+void
+MxcMediaProxy::loadMedia(
+  const komai::MatrixBackendRuntimeService::TimelineMediaDescriptor &descriptor,
+  bool onlyCached)
+{
     const auto generation = ++loadGeneration_;
-    const auto roomId     = roomContextRoomId(room_);
-
-    QString mimeType = mimeTypeHint_.trimmed();
-    if (mimeType.isEmpty())
-        mimeType = QStringLiteral("application/octet-stream");
-
-    const auto handleId = currentMatrixRuntimeHandleId();
-
-    // Query actual encryption status from the runtime's media lookup.
-    const bool isEnc =
-      (handleId != 0)
-        ? komai::MatrixBackendRuntimeService::isTimelineMediaEncrypted(handleId, eventId_)
-        : false;
+    const auto handleId   = currentMatrixRuntimeHandleId();
+    const auto cacheFile  = app_paths::cache::timelineMediaFile(UserSettings::instance()->profile(),
+                                                               descriptor.sourceKey);
+    if (handleId == 0 || cacheFile.isEmpty()) {
+        komai::logging::net()->warn("Cannot load timeline media for event '{}'",
+                                    eventId_.toStdString());
+        setRecoveringFromStreamingFallback(false);
+        setBuffering(false);
+        return;
+    }
+    const bool isEnc = descriptor.encrypted;
     if (isEnc != encrypted_) {
         encrypted_ = isEnc;
         emit encryptedChanged();
     }
 
-    QString suffix = komai::mime_types::preferredSuffix(mimeType);
-    QFileInfo filename(
-      QFileInfo(app_paths::cache::mediaFileForMxc(UserSettings::instance()->profile(),
-                                                  matrixRuntimeMediaCacheKey(roomId, eventId_),
-                                                  suffix,
-                                                  roomId)));
-    if (QDir::cleanPath(filename.filePath()) != filename.filePath()) {
-        komai::logging::net()->warn("Media cache path '{}' is not safe, not downloading file",
-                                    filename.filePath().toStdString());
-        return;
-    }
-
+    const QFileInfo filename(cacheFile);
     QDir().mkpath(filename.path());
 
     if (filename.isReadable()) {
@@ -310,9 +350,14 @@ MxcMediaProxy::startDownload(bool onlyCached)
 
     // Try streaming via the local media proxy (unencrypted media only).
     // Skip if this is a fallback retry after a streaming failure.
-    if (!isEnc && !streamingFallbackAttempted_ && handleId != 0) {
-        auto proxyUrl = komai::MatrixBackendRuntimeService::registerTimelineMediaProxyUrl(
-          handleId, eventId_, suffix);
+    if (!isEnc && !streamingFallbackAttempted_) {
+        // The extension only hints the stream's format to FFmpeg.
+        const auto mimeType = mimeTypeHint_.trimmed();
+        auto proxyUrl       = komai::MatrixBackendRuntimeService::registerTimelineMediaProxyUrl(
+          handleId,
+          eventId_,
+          descriptor.sourceKey,
+          mimeType.isEmpty() ? QString{} : komai::mime_types::preferredSuffix(mimeType));
         if (proxyUrl) {
             komai::logging::ui()->info("Streaming media via proxy for event '{}'",
                                        eventId_.toStdString());
@@ -328,15 +373,6 @@ MxcMediaProxy::startDownload(bool onlyCached)
             return;
         }
     }
-    if (handleId == 0) {
-        komai::logging::ui()->warn(
-          "Cannot fetch matrix-sdk timeline media for event '{}' without an "
-          "active runtime handle",
-          eventId_.toStdString());
-        setBuffering(false);
-        return;
-    }
-
     // Fetching the full file over the network takes a moment; show a spinner
     // (or, once the download reports a total, a real percentage) until
     // playback actually starts.
@@ -344,12 +380,17 @@ MxcMediaProxy::startDownload(bool onlyCached)
     setDownloadProgress(-1);
     downloadProgressPollTimer_.start();
     QPointer<MxcMediaProxy> self = this;
-    std::thread([filename, eventId = eventId_, self, generation, handleId]() mutable {
+    std::thread([filename,
+                 eventId   = eventId_,
+                 sourceKey = descriptor.sourceKey,
+                 self,
+                 generation,
+                 handleId]() mutable {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
         auto bytes =
           komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
-            context, handleId, eventId, &error);
+            context, handleId, eventId, sourceKey, &error);
 
         QTimer::singleShot(
           0,

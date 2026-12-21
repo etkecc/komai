@@ -46,6 +46,20 @@ pub(crate) fn media_source_lookup_key(source_key: &str) -> String {
     format!("source:{source_key}")
 }
 
+/// The media a request names: with a source key that exact source (whatever
+/// the item shows now), without one the item's current media.
+pub(crate) fn find_media_request(
+    lookup: &HashMap<String, MatrixTimelineMediaRequest>,
+    item_id: &str,
+    source_key: &str,
+) -> Option<MatrixTimelineMediaRequest> {
+    if source_key.is_empty() {
+        lookup.get(item_id).cloned()
+    } else {
+        lookup.get(&media_source_lookup_key(source_key)).cloned()
+    }
+}
+
 /// Inserts `request` unless the entry already there comes from a more
 /// trusted origin (see `MatrixTimelineMediaOrigin`).
 pub(crate) fn insert_media_request(

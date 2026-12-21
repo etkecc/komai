@@ -46,8 +46,8 @@ Item {
     }
 
     function stopPlayback() {
-        if (mediaPlayer.loaded)
-            mediaPlayer.killPlayback();
+        // Also while still loading: a pending download must not start playing.
+        mediaPlayer.killPlayback();
     }
 
     function startDownload() {

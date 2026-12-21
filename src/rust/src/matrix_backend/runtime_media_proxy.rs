@@ -9,6 +9,8 @@ use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::task::{Context, Poll};
 use std::thread::JoinHandle;
 
+use super::timeline_snapshot::find_media_request;
+
 use futures_util::StreamExt;
 use http_body_util::{BodyExt, StreamBody};
 use hyper::body::{Bytes, Frame, Incoming, SizeHint};
@@ -210,30 +212,10 @@ pub fn start_media_proxy(handle_id: u64) -> Result<u16, String> {
     Ok(port)
 }
 
-pub fn is_timeline_media_encrypted(handle_id: u64, item_id: &str) -> bool {
-    let item_id = item_id.trim();
-    if item_id.is_empty() {
-        return false;
-    }
-
-    backend_handles()
-        .lock()
-        .expect("poisoned matrix backend handle registry mutex")
-        .get(&handle_id)
-        .and_then(|handle| {
-            handle
-                .room_timeline_media_lookup
-                .lock()
-                .expect("poisoned matrix room timeline media lookup mutex")
-                .get(item_id)
-                .map(|req| matches!(req.source, MediaSource::Encrypted(_)))
-        })
-        .unwrap_or(false)
-}
-
 pub fn register_timeline_media_proxy_url(
     handle_id: u64,
     item_id: &str,
+    source_key: &str,
     file_extension: &str,
 ) -> Result<String, String> {
     let item_id = item_id.trim();
@@ -253,17 +235,19 @@ pub fn register_timeline_media_proxy_url(
         format!("media proxy is not running for handle {handle_id}")
     })?;
 
-    let media_request = handle
-        .room_timeline_media_lookup
-        .lock()
-        .expect("poisoned matrix room timeline media lookup mutex")
-        .get(item_id)
-        .cloned()
-        .ok_or_else(|| {
-            format!(
-                "matrix-sdk backend runtime handle {handle_id} has no active timeline media for item '{item_id}'"
-            )
-        })?;
+    let media_request = find_media_request(
+        &handle
+            .room_timeline_media_lookup
+            .lock()
+            .expect("poisoned matrix room timeline media lookup mutex"),
+        item_id,
+        source_key,
+    )
+    .ok_or_else(|| {
+        format!(
+            "matrix-sdk backend runtime handle {handle_id} has no timeline media for item '{item_id}' (source '{source_key}')"
+        )
+    })?;
 
     let mxc_uri = match &media_request.source {
         MediaSource::Plain(uri) => uri.to_string(),

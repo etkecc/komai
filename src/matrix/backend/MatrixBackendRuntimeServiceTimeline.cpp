@@ -121,6 +121,7 @@ fromRustTimelineItem(const ::komai::rust::MatrixTimelineItem &item)
       .mediaSizeBytes       = item.media_size_bytes,
       .blurhash             = QString::fromStdString(std::string(item.blurhash)),
       .mediaIsEncrypted     = item.media_is_encrypted,
+      .mediaSourceKey       = QString::fromStdString(std::string(item.media_source_key)),
       .thumbnailIsEncrypted = item.thumbnail_is_encrypted,
       .isVoiceMessage       = item.is_voice_message,
       .waveform =

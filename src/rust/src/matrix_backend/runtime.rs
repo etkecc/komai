@@ -161,7 +161,7 @@ pub use room_settings::{
 };
 pub use media_download::{
     active_timeline_media_download_progress,
-    fetch_active_room_timeline_media_content_with_progress,
+    fetch_active_room_timeline_media_content_with_progress, timeline_media_descriptor,
 };
 pub use timeline::{
     fetch_active_room_timeline, fetch_active_room_timeline_media_content,
@@ -206,7 +206,7 @@ pub use runtime_calls::{
 };
 pub use media_proxy::{
     start_media_proxy, stop_media_proxy,
-    is_timeline_media_encrypted, register_timeline_media_proxy_url,
+    register_timeline_media_proxy_url,
     unregister_timeline_media_proxy_url,
 };
 

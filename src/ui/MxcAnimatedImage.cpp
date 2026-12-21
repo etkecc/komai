@@ -5,7 +5,6 @@
 
 #include "MxcAnimatedImage.h"
 
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -22,7 +21,6 @@
 #include "providers/InflightMediaFetches.h"
 #include "settings/ui/facade/UserSettingsPage.h"
 #include "ui/MainWindow.h"
-#include "utils/MimeTypes.h"
 
 #include <thread>
 
@@ -32,21 +30,6 @@ currentMatrixRuntimeHandleId()
 {
     const auto *mainWindow = MainWindow::instance();
     return mainWindow ? mainWindow->matrixBackendHandleId() : 0;
-}
-
-QString
-roomContextRoomId(QObject *roomContext)
-{
-    return roomContext ? roomContext->property("roomId").toString().trimmed() : QString{};
-}
-
-QString
-matrixRuntimeMediaCacheKey(const QString &roomId, const QString &itemId)
-{
-    const auto digest =
-      QCryptographicHash::hash((roomId + u':' + itemId).toUtf8(), QCryptographicHash::Sha256)
-        .toHex();
-    return QString::fromUtf8(digest);
 }
 }
 
@@ -95,8 +78,6 @@ MxcAnimatedImage::startDownload()
     if (eventId_.isEmpty())
         return;
 
-    const auto roomId = roomContextRoomId(room_);
-
     QByteArray mimeType = mimeTypeHint_.trimmed().toUtf8();
 
     if (mimeType.isEmpty())
@@ -112,17 +93,28 @@ MxcAnimatedImage::startDownload()
     if (!animatable)
         return;
 
-    QString suffix = komai::mime_types::preferredSuffix(mimeType);
-    QFileInfo filename(
-      QFileInfo(app_paths::cache::mediaFileForMxc(UserSettings::instance()->profile(),
-                                                  matrixRuntimeMediaCacheKey(roomId, eventId_),
-                                                  suffix,
-                                                  roomId)));
-    if (QDir::cleanPath(filename.filePath()) != filename.filePath()) {
-        komai::logging::net()->warn("Media cache path '{}' is not safe, not downloading file",
-                                    filename.filePath().toStdString());
+    const auto handleId = currentMatrixRuntimeHandleId();
+    if (handleId == 0) {
+        komai::logging::ui()->warn(
+          "Cannot fetch matrix-sdk animated media for event '{}' without an "
+          "active runtime handle",
+          eventId_.toStdString());
         return;
     }
+
+    // One descriptor names the cache file and the media the fetch below returns.
+    const auto descriptor =
+      komai::MatrixBackendRuntimeService::timelineMediaDescriptor(handleId, eventId_, sourceKey_);
+    const auto cacheFile =
+      descriptor ? app_paths::cache::timelineMediaFile(UserSettings::instance()->profile(),
+                                                       descriptor->sourceKey)
+                 : QString{};
+    if (cacheFile.isEmpty()) {
+        komai::logging::net()->warn("No timeline media for animated image event '{}'",
+                                    eventId_.toStdString());
+        return;
+    }
+    const QFileInfo filename(cacheFile);
 
     QDir().mkpath(filename.path());
 
@@ -276,15 +268,6 @@ MxcAnimatedImage::startDownload()
         }
     }
 
-    const auto handleId = currentMatrixRuntimeHandleId();
-    if (handleId == 0) {
-        komai::logging::ui()->warn(
-          "Cannot fetch matrix-sdk animated media for event '{}' without an "
-          "active runtime handle",
-          eventId_.toStdString());
-        return;
-    }
-
     auto deliver = [eventId = eventId_, self, generation, processData = std::move(processData)](
                      const std::optional<QByteArray> &bytes, const QString &error) {
         if (!bytes.has_value()) {
@@ -307,18 +290,20 @@ MxcAnimatedImage::startDownload()
     };
 
     // The media overlay's still image may already be fetching the same full file.
-    const auto fetchKey = komai::media::inflightFetchKey(handleId, eventId_, 0, 0, false);
+    const auto sourceKey = descriptor->sourceKey;
+    const auto fetchKey =
+      komai::media::inflightFetchKey(handleId, eventId_, 0, 0, false, sourceKey);
     if (komai::media::inflightByteFetches().attach(fetchKey, deliver))
         return;
 
-    std::thread([handleId, eventId = eventId_, deliver = std::move(deliver)] {
+    std::thread([handleId, eventId = eventId_, sourceKey, deliver = std::move(deliver)] {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
         // Full-file fetch with progress reporting, so the media overlay can
         // show a download percentage for large animated images too.
         const auto bytes =
           komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
-            context, handleId, eventId, &error);
+            context, handleId, eventId, sourceKey, &error);
         deliver(bytes, error);
     }).detach();
 }

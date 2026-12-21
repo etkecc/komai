@@ -2836,7 +2836,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>InlineAudioPlayer</name>
     <message>
-        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+414"/>
+        <location filename="../../qml/ui/media/InlineAudioPlayer.qml" line="+424"/>
         <source>External player</source>
         <translation>ബാഹ്യ പ്ലേയർ</translation>
     </message>
@@ -3768,7 +3768,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MediaImageSurface</name>
     <message>
-        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+248"/>
+        <location filename="../../qml/delegates/MediaImageSurface.qml" line="+250"/>
         <source>Show</source>
         <translation>കാണിക്കുക</translation>
     </message>

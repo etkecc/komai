@@ -13,6 +13,7 @@
 #include <QPointer>
 #include <QQuickWindow>
 #include <QSGImageNode>
+#include <QSaveFile>
 #include <QTimer>
 
 #include "logging/Logging.h"
@@ -251,11 +252,13 @@ MxcAnimatedImage::startDownload()
             return;
 
         try {
-            QFile file(filenamePath);
-            if (file.open(QIODevice::WriteOnly)) {
-                file.write(data);
-                file.close();
-            }
+            // Atomic, so the cache never holds a truncated file that later
+            // loads (or save/open/copy) would take as the complete one.
+            QSaveFile file(filenamePath);
+            if (!(file.open(QIODevice::WriteOnly) && file.write(data) == data.size() &&
+                  file.commit()))
+                komai::logging::ui()->warn("Error while saving animated media to: {}",
+                                           filenamePath.toStdString());
 
             QBuffer buf(&data);
             buf.open(QIODevice::ReadOnly);

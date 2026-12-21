@@ -97,9 +97,10 @@ Item {
 
     // Natural dimensions, used by the overlay to size the container when the
     // caller did not supply original dimensions. imgFull carries no sourceSize,
-    // so its implicit size is the true native resolution.
-    readonly property int sourceWidth: mxcimage.loaded ? mxcimage.implicitWidth : imgFull.implicitWidth
-    readonly property int sourceHeight: mxcimage.loaded ? mxcimage.implicitHeight : imgFull.implicitHeight
+    // so its implicit size is the true native resolution (also of an animation,
+    // as imgFull loads its first frame either way).
+    readonly property int sourceWidth: imgFull.implicitWidth
+    readonly property int sourceHeight: imgFull.implicitHeight
 
     // Absorb clicks so they don't propagate to the close handler behind us.
     // Clicking an image in the overlay does nothing.
@@ -173,6 +174,9 @@ Item {
             visible: loaded
             anchors.fill: parent
             roomm: imageContent.room
+            // The item only loads animatable formats, which it tells by MIME type.
+            mimeTypeHint: imageContent.room && typeof imageContent.room.mediaMimeType === "function"
+                ? imageContent.room.mediaMimeType(imageContent.eventId) : ""
             play: !imageContent.animateOnHover || imageContent.hovered
             eventId: imageContent.visible ? imageContent.eventId : ""
         }

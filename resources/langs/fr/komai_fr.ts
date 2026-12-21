@@ -3717,7 +3717,7 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
 <context>
     <name>MatrixRoomMessageActionsModel</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+201"/>
+        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+208"/>
         <location line="+0"/>
         <location line="+33"/>
         <location line="+0"/>

@@ -3711,7 +3711,7 @@ Bạn có thể tùy chọn cung cấp lý do để người khác chấp nhận
 <context>
     <name>MatrixRoomMessageActionsModel</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+201"/>
+        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+208"/>
         <location line="+0"/>
         <location line="+33"/>
         <location line="+0"/>

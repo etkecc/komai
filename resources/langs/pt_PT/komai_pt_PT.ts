@@ -3717,7 +3717,7 @@ Se o problema persistir, pode terminar sessão e iniciar sessão novamente, mas 
 <context>
     <name>MatrixRoomMessageActionsModel</name>
     <message>
-        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+201"/>
+        <location filename="../../qml/timeline/components/MatrixRoomMessageActionsModel.qml" line="+208"/>
         <location line="+0"/>
         <location line="+33"/>
         <location line="+0"/>

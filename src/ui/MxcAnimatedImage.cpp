@@ -8,6 +8,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QImageReader>
 #include <QPointer>
 #include <QQuickWindow>
@@ -17,6 +18,7 @@
 #include "logging/Logging.h"
 #include "matrix/backend/MatrixBackendRuntimeService.h"
 #include "profile/Paths.h"
+#include "providers/InflightMediaFetches.h"
 #include "settings/ui/facade/UserSettingsPage.h"
 #include "ui/MainWindow.h"
 #include "utils/MimeTypes.h"
@@ -48,10 +50,29 @@ matrixRuntimeMediaCacheKey(const QString &roomId, const QString &itemId)
 }
 
 void
-MxcAnimatedImage::startDownload()
+MxcAnimatedImage::scheduleDownload()
 {
-    // Always reset prior animation state first. The same item can be rebound to
-    // a different event, and stale "loaded" state would wrongly hide static fallback.
+    // eventId, room and mimeTypeHint usually change together (delegate creation or
+    // reuse, gallery navigation) and in no set order. Drop the old media right
+    // away, but load once, with all of them.
+    resetLoad();
+    if (downloadScheduled_)
+        return;
+    downloadScheduled_ = true;
+    QMetaObject::invokeMethod(
+      this,
+      [this] {
+          downloadScheduled_ = false;
+          startDownload();
+      },
+      Qt::QueuedConnection);
+}
+
+void
+MxcAnimatedImage::resetLoad()
+{
+    // The same item can be rebound to a different event, and stale "loaded" state
+    // would wrongly hide the static fallback.
     const bool wasLoaded = loaded_;
     loaded_              = false;
     if (wasLoaded)
@@ -65,7 +86,11 @@ MxcAnimatedImage::startDownload()
     if (buffer.isOpen())
         buffer.close();
     buffer.setData({});
+}
 
+void
+MxcAnimatedImage::startDownload()
+{
     if (eventId_.isEmpty())
         return;
 
@@ -257,22 +282,8 @@ MxcAnimatedImage::startDownload()
         return;
     }
 
-    std::thread([handleId,
-                 eventId = eventId_,
-                 self,
-                 generation,
-                 processData = std::move(processData)]() mutable {
-        const auto context = komai::matrix_backend::blockingCallContext();
-        QString error;
-        // Full-file fetch with progress reporting, so the media overlay can
-        // show a download percentage for large animated images too.
-        auto bytes =
-          komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
-            context, handleId, eventId, &error);
-
-        if (!self)
-            return;
-
+    auto deliver = [eventId = eventId_, self, generation, processData = std::move(processData)](
+                     const std::optional<QByteArray> &bytes, const QString &error) {
         if (!bytes.has_value()) {
             komai::logging::net()->warn(
               "Failed to retrieve active timeline animated media '{}': {}",
@@ -281,15 +292,31 @@ MxcAnimatedImage::startDownload()
             return;
         }
 
-        QTimer::singleShot(
-          0,
-          self,
-          [self, generation, processData = std::move(processData), data = *bytes]() mutable {
-              if (!self || self->loadGeneration_ != generation)
-                  return;
+        // Runs on a worker thread: hand over through the application object and
+        // check the item there, on the GUI thread, where it can't be destroyed
+        // concurrently.
+        QMetaObject::invokeMethod(qApp, [self, generation, processData, data = *bytes]() mutable {
+            if (!self || self->loadGeneration_ != generation)
+                return;
 
-              processData(std::move(data));
-          });
+            processData(std::move(data));
+        });
+    };
+
+    // The media overlay's still image may already be fetching the same full file.
+    const auto fetchKey = komai::media::inflightFetchKey(handleId, eventId_, 0, 0, false);
+    if (komai::media::inflightByteFetches().attach(fetchKey, deliver))
+        return;
+
+    std::thread([handleId, eventId = eventId_, deliver = std::move(deliver)] {
+        const auto context = komai::matrix_backend::blockingCallContext();
+        QString error;
+        // Full-file fetch with progress reporting, so the media overlay can
+        // show a download percentage for large animated images too.
+        const auto bytes =
+          komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
+            context, handleId, eventId, &error);
+        deliver(bytes, error);
     }).detach();
 }
 

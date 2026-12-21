@@ -74,6 +74,13 @@ Item {
         return ({});
     }
 
+    function mediaMimeType(eventId) {
+        const model = TimelineManager.matrixTimelineModel;
+        const row = model ? model.rowForEventId(String(eventId || "")) : -1;
+        const item = row >= 0 ? model.itemAt(row) : null;
+        return String((item && item.mimetype) || "");
+    }
+
     function countNearbyMedia(currentEventId, direction, limit) {
         const model = TimelineManager.matrixTimelineModel;
         const eid = String(currentEventId || "");

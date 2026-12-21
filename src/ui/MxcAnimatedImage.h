@@ -26,8 +26,9 @@ public:
     MxcAnimatedImage(QQuickItem *parent = nullptr)
       : QQuickItem(parent)
     {
-        connect(this, &MxcAnimatedImage::eventIdChanged, &MxcAnimatedImage::startDownload);
-        connect(this, &MxcAnimatedImage::roomChanged, &MxcAnimatedImage::startDownload);
+        connect(this, &MxcAnimatedImage::eventIdChanged, &MxcAnimatedImage::scheduleDownload);
+        connect(this, &MxcAnimatedImage::roomChanged, &MxcAnimatedImage::scheduleDownload);
+        connect(this, &MxcAnimatedImage::mimeTypeHintChanged, &MxcAnimatedImage::scheduleDownload);
         connect(&movie, &QMovie::frameChanged, this, &MxcAnimatedImage::newFrame);
         setFlag(QQuickItem::ItemHasContents);
         setFlag(QQuickItem::ItemObservesViewport);
@@ -78,7 +79,7 @@ signals:
     void playChanged();
 
 private slots:
-    void startDownload();
+    void scheduleDownload();
     void newFrame(int frame)
     {
         currentFrame = frame;
@@ -105,4 +106,8 @@ private:
     // finished its loops while visible stays finished.
     bool resumeOnShow_      = false;
     quint64 loadGeneration_ = 0;
+    bool downloadScheduled_ = false;
+
+    void resetLoad();
+    void startDownload();
 };

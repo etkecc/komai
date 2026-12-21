@@ -615,6 +615,7 @@ set(SRC_FILES
     src/ui/Clipboard.h
     src/providers/ColorImageProvider.cpp
     src/providers/ColorImageProvider.h
+    src/providers/InflightMediaFetches.h
     src/imagepacks/CombinedImagePackModel.cpp
     src/imagepacks/CombinedImagePackModel.h
     src/imagepacks/GridImagePackModel.cpp

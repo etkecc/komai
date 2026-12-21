@@ -31,6 +31,7 @@
 #include "matrix/MatrixMediaUri.h"
 #include "matrix/backend/MatrixBackendRuntimeService.h"
 #include "profile/Paths.h"
+#include "providers/InflightMediaFetches.h"
 #include "settings/ui/facade/UserSettingsPage.h"
 #include "ui/MainWindow.h"
 #include "utils/Utils.h"
@@ -319,64 +320,6 @@ mediaFetchBackoff()
     return instance;
 }
 
-// Coalesces concurrent identical byte-level media fetches. The full-screen media
-// overlay shows two Image elements for the same media at once (imgRest at display
-// size, imgFull at native size); on cold start both request the original before
-// the SDK store cache populates, so without coalescing each spawns its own
-// multi-second download of the same bytes. Requests sharing a fetch key attach to
-// the first (the "leader"); the leader performs the single network fetch and hands
-// the resulting bytes to every waiter, each of which decodes/resizes independently
-// for its own display size.
-class InflightByteFetches
-{
-public:
-    using Waiter = std::function<void(const std::optional<QByteArray> &, const QString &)>;
-
-    // Returns true if the caller is the leader and must perform the fetch (then
-    // call finish()); returns false if an identical fetch is already in flight, in
-    // which case `w` has been queued to receive that fetch's result.
-    bool join(const QString &key, Waiter w)
-    {
-        QMutexLocker locker(&mutex_);
-        auto it = entries_.find(key);
-        if (it != entries_.end()) {
-            it->waiters.push_back(std::move(w));
-            return false;
-        }
-        entries_.insert(key, Entry{});
-        return true;
-    }
-
-    // Called by the leader once its fetch resolves. Removes the in-flight entry and
-    // returns the queued waiters so the leader can deliver the result to each.
-    std::vector<Waiter> finish(const QString &key)
-    {
-        QMutexLocker locker(&mutex_);
-        auto it = entries_.find(key);
-        if (it == entries_.end())
-            return {};
-        auto waiters = std::move(it->waiters);
-        entries_.erase(it);
-        return waiters;
-    }
-
-private:
-    struct Entry
-    {
-        std::vector<Waiter> waiters;
-    };
-
-    QMutex mutex_;
-    QHash<QString, Entry> entries_;
-};
-
-InflightByteFetches &
-inflightByteFetches()
-{
-    static InflightByteFetches instance;
-    return instance;
-}
-
 // Test hook: when KOMAI_DEBUG_MEDIA_FAIL_RATE holds a probability in (0, 1],
 // that fraction of thumbnail/timeline media fetches are treated as failures
 // without touching the network. Lets us exercise the backoff path without a
@@ -593,12 +536,8 @@ MxcImageProvider::download(const QString &id,
             // Byte-fetch coalescing key: identical (handle, item, fetch-size, crop)
             // fetches share one download. The overlay's imgRest and imgFull both
             // fetch 0x0 here, so they collapse onto a single network round-trip.
-            const QString fetchKey = QStringLiteral("%1|%2|%3x%4|%5")
-                                       .arg(static_cast<qulonglong>(*handleId))
-                                       .arg(itemId)
-                                       .arg(fetchWidth)
-                                       .arg(fetchHeight)
-                                       .arg(crop ? 1 : 0);
+            const QString fetchKey =
+              komai::media::inflightFetchKey(*handleId, itemId, fetchWidth, fetchHeight, crop);
 
             // Per-request post-fetch processing (decode + colour-manage + optional
             // Lanczos downscale + optional corner clip), shared by the fetch leader
@@ -666,7 +605,7 @@ MxcImageProvider::download(const QString &id,
 
             // Attach to an identical in-flight fetch when one exists; otherwise
             // become the leader and perform the single network fetch below.
-            const bool isLeader = inflightByteFetches().join(
+            const bool isLeader = komai::media::inflightByteFetches().join(
               fetchKey, [deliver](const std::optional<QByteArray> &data, const QString &) {
                   // Decode on the waiter's own thread-pool task so a slow decode of
                   // one display size never blocks the leader or the other waiters.
@@ -717,7 +656,7 @@ MxcImageProvider::download(const QString &id,
 
                   // Hand the fetched bytes (or the failure) to every coalesced
                   // waiter — each on its own decode task — then do our own.
-                  const auto waiters = inflightByteFetches().finish(fetchKey);
+                  const auto waiters = komai::media::inflightByteFetches().finish(fetchKey);
                   for (const auto &w : waiters)
                       w(data, error);
 

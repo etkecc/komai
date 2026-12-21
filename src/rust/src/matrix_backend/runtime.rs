@@ -161,6 +161,7 @@ pub use room_settings::{
 };
 pub use media_download::{
     active_timeline_media_download_progress,
+    download_active_room_timeline_media_to_file,
     fetch_active_room_timeline_media_content_with_progress, timeline_media_descriptor,
 };
 pub use timeline::{

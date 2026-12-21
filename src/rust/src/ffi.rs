@@ -2387,6 +2387,14 @@ mod bridge {
             item_id: &str,
             source_key: &str,
         ) -> Result<Vec<u8>>;
+        fn matrix_download_active_room_timeline_media_to_file(
+            context: MatrixFfiBlockingContext,
+            handle_id: u64,
+            item_id: &str,
+            source_key: &str,
+            dest_path: &str,
+            private_file: bool,
+        ) -> Result<()>;
         fn matrix_active_timeline_media_download_progress(
             handle_id: u64,
             item_id: &str,

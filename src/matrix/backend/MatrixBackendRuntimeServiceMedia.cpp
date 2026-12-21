@@ -200,6 +200,36 @@ MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
     }
 }
 
+bool
+MatrixBackendRuntimeService::downloadActiveRoomTimelineMediaToFile(
+  matrix_backend::BlockingCallContext context,
+  uint64_t handleId,
+  const QString &itemId,
+  const QString &sourceKey,
+  const QString &destPath,
+  bool privateFile,
+  QString *errorOut)
+{
+    try {
+        invokeRuntimeWorkerCall(
+          "matrix_download_active_room_timeline_media_to_file",
+          [context, handleId, &itemId, &sourceKey, &destPath, privateFile]() {
+              ::komai::rust::matrix_download_active_room_timeline_media_to_file(
+                matrix_backend::toRustBlockingContext(context),
+                handleId,
+                itemId.toStdString(),
+                sourceKey.toStdString(),
+                destPath.toStdString(),
+                privateFile);
+          });
+        return true;
+    } catch (const std::exception &e) {
+        if (errorOut)
+            *errorOut = QString::fromUtf8(e.what());
+        return false;
+    }
+}
+
 std::pair<uint64_t, uint64_t>
 MatrixBackendRuntimeService::activeTimelineMediaDownloadProgress(uint64_t handleId,
                                                                  const QString &itemId)

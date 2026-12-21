@@ -10,7 +10,6 @@
 #include <QMediaMetaData>
 #include <QMediaPlayer>
 #include <QPointer>
-#include <QSaveFile>
 #include <QUrl>
 
 #include <algorithm>
@@ -380,62 +379,38 @@ MxcMediaProxy::loadMedia(
     setDownloadProgress(-1);
     downloadProgressPollTimer_.start();
     QPointer<MxcMediaProxy> self = this;
-    std::thread([filename,
+    std::thread([path      = filename.filePath(),
                  eventId   = eventId_,
                  sourceKey = descriptor.sourceKey,
                  self,
                  generation,
-                 handleId]() mutable {
+                 handleId]() {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
-        auto bytes =
-          komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContentWithProgress(
-            context, handleId, eventId, sourceKey, &error);
+        // Streams into the cache file. Another player may have published the
+        // same media there meanwhile; that file is as good.
+        const bool downloaded =
+          komai::MatrixBackendRuntimeService::downloadActiveRoomTimelineMediaToFile(
+            context, handleId, eventId, sourceKey, path, true, &error);
 
         QTimer::singleShot(
-          0,
-          ChatPage::instance(),
-          [filename,
-           eventId,
-           self,
-           generation,
-           bytes = std::move(bytes),
-           error = std::move(error)]() mutable {
+          0, ChatPage::instance(), [path, eventId, self, generation, downloaded, error]() {
               // The player may have been stopped or moved on to another item
-              // meanwhile. The file is still worth caching then.
+              // meanwhile. The file stays cached then.
               const bool current = self && self->loadGeneration_ == generation;
               if (current)
                   self->stopDownloadProgressPolling();
-              if (!bytes || bytes->isEmpty()) {
+              if (!downloaded) {
                   if (current) {
                       self->setRecoveringFromStreamingFallback(false);
                       self->setBuffering(false);
                   }
                   komai::logging::net()->warn(
-                    "failed to retrieve active timeline media {} via matrix-sdk runtime: {}",
+                    "failed to download active timeline media {} via matrix-sdk runtime: {}",
                     eventId.toStdString(),
                     error.toStdString());
                   return;
               }
-
-              // Write the cache file atomically, so a failed write never leaves a
-              // truncated file behind. Another player may have cached the same file
-              // meanwhile (and may hold it open, which blocks replacing it on
-              // Windows); that copy is just as good.
-              const auto path = filename.filePath();
-              if (!QFileInfo::exists(path)) {
-                  QSaveFile file(path);
-                  const bool saved = file.open(QIODevice::WriteOnly) &&
-                                     file.write(*bytes) == bytes->size() && file.commit();
-                  if (!saved && !QFileInfo(path).isReadable()) {
-                      komai::logging::ui()->warn("Error while saving media to: {}",
-                                                 path.toStdString());
-                      if (current)
-                          self->setBuffering(false);
-                      return;
-                  }
-              }
-
               if (current)
                   self->playLocalFile(path);
           });

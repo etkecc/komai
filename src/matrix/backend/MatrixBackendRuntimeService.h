@@ -906,6 +906,18 @@ public:
                                                     const QString &sourceKey,
                                                     QString *errorOut = nullptr);
 
+    // The same download, written to destPath without holding the file in
+    // memory. destPath only ever holds a complete file (see Rust
+    // download_active_room_timeline_media_to_file). privateFile is for the
+    // media cache: owner-only, and a complete file already there is kept.
+    static bool downloadActiveRoomTimelineMediaToFile(matrix_backend::BlockingCallContext context,
+                                                      uint64_t handleId,
+                                                      const QString &itemId,
+                                                      const QString &sourceKey,
+                                                      const QString &destPath,
+                                                      bool privateFile,
+                                                      QString *errorOut = nullptr);
+
     // (receivedBytes, totalBytes) of an in-flight progress-tracked media
     // download; (0, 0) when none is running or the total is still unknown.
     static std::pair<uint64_t, uint64_t>

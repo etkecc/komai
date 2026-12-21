@@ -272,6 +272,27 @@ pub(crate) fn matrix_fetch_active_room_timeline_media_content_with_progress(
     )
 }
 
+pub(crate) fn matrix_download_active_room_timeline_media_to_file(
+    context: ffi::MatrixFfiBlockingContext,
+    handle_id: u64,
+    item_id: &str,
+    source_key: &str,
+    dest_path: &str,
+    private_file: bool,
+) -> Result<(), String> {
+    ffi_block_on(
+        context,
+        "matrix_download_active_room_timeline_media_to_file",
+        matrix_backend::runtime::download_active_room_timeline_media_to_file(
+            handle_id,
+            item_id,
+            source_key,
+            std::path::Path::new(dest_path),
+            private_file,
+        ),
+    )
+}
+
 pub(crate) fn matrix_active_timeline_media_download_progress(
     handle_id: u64,
     item_id: &str,

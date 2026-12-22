@@ -332,8 +332,8 @@ Components.OverlayDialog {
                     shortcutDisplayText: qsTr("C")
                     visible: !root.isLocalEcho && root.isMediaType && root.effectiveRoomModel && typeof root.effectiveRoomModel.copyMedia === "function"
                     onClicked: {
-                        root.effectiveRoomModel.copyMedia(root.eventId);
-                        showFeedback(qsTr("Copied!"));
+                        if (root.effectiveRoomModel.copyMedia(root.eventId))
+                            showFeedback(qsTr("Copied!"));
                     }
                 }
 

@@ -9841,7 +9841,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>സന്ദേശം അൺപിൻ ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+71"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+175"/>
         <source>Select file(s)</source>
         <translation>ഫയൽ(കൾ) തിരഞ്ഞെടുക്കുക</translation>
     </message>
@@ -9870,17 +9870,21 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+132"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
         <source>Save attachment</source>
         <translation>അറ്റാч്ч്മെന്റ് സേവ് ചെയ്യുക</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+53"/>
+        <location line="+30"/>
         <source>Failed to copy attachment: %1</source>
         <translation>അറ്റാച്ച്മെന്റ് പകർത്തുന്നതിൽ പരാജയപ്പെട്ടു: %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-112"/>
+        <location line="+21"/>
+        <location line="+61"/>
+        <location line="+31"/>
         <source>download failed</source>
         <translation>ഡൗൺലോഡ് പരാജയപ്പെട്ടു</translation>
     </message>
@@ -9890,12 +9894,14 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>അറ്റാച്ч്മെന്റ് '%1' അയക്കുന്നതിൽ പരാജയപ്പെട്ടു: %2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source>Failed to fetch attachment '%1': no active Matrix session</source>
         <translation>അറ്റാച്ч്മെന്റ് '%1' ലഭ്യമാക്കുന്നതിൽ പരാജയപ്പെട്ടു: സജീവ Matrix സെഷൻ ഇല്ല</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="-249"/>
+        <location line="+21"/>
+        <location line="+262"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>അറ്റാച്ч്മെന്റ് '%1' ലഭ്യമാക്കുന്നതിൽ പരാജയപ്പെട്ടു: %2</translation>
     </message>

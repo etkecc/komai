@@ -9824,7 +9824,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>메시지 고정 해제 실패: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+71"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+175"/>
         <source>Select file(s)</source>
         <translation>파일 선택</translation>
     </message>
@@ -9853,17 +9853,21 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+132"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
         <source>Save attachment</source>
         <translation>첨부 파일 저장</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+53"/>
+        <location line="+30"/>
         <source>Failed to copy attachment: %1</source>
         <translation>첨부 파일을 복사하지 못했습니다: %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-112"/>
+        <location line="+21"/>
+        <location line="+61"/>
+        <location line="+31"/>
         <source>download failed</source>
         <translation>다운로드 실패</translation>
     </message>
@@ -9873,12 +9877,14 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>첨부 파일 '%1' 전송 실패: %2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source>Failed to fetch attachment '%1': no active Matrix session</source>
         <translation>첨부 파일 '%1' 가져오기 실패: 활성 Matrix 세션 없음</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="-249"/>
+        <location line="+21"/>
+        <location line="+262"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>첨부 파일 '%1' 가져오기 실패: %2</translation>
     </message>

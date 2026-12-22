@@ -391,7 +391,7 @@ MxcMediaProxy::loadMedia(
         // same media there meanwhile; that file is as good.
         const bool downloaded =
           komai::MatrixBackendRuntimeService::downloadActiveRoomTimelineMediaToFile(
-            context, handleId, eventId, sourceKey, path, true, &error);
+            context, handleId, eventId, sourceKey, path, &error);
 
         QTimer::singleShot(
           0, ChatPage::instance(), [path, eventId, self, generation, downloaded, error]() {

@@ -669,7 +669,10 @@ private:
     void destroyThreadTimelineEntriesForRoom(const QString &roomId);
     bool setActiveMatrixEditState(const QString &eventId, const QString &messageKind);
     bool clearActiveMatrixEditState();
+    // Writes the media sourceKey names (see
+    // MatrixBackendRuntimeService::timelineMediaDescriptor()) to outputPath.
     void fetchActiveMatrixTimelineMediaToFile(const QString &itemId,
+                                              const QString &sourceKey,
                                               const QString &outputPath,
                                               const QString &userVisibleName,
                                               bool openAfterSave);

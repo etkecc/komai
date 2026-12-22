@@ -9841,7 +9841,7 @@ Es ist angenehm anzusehen und wahnsinnig schnell! 🚀</translation>
         <translation>Fehler beim Loslösen der Nachricht: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+71"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+175"/>
         <source>Select file(s)</source>
         <translation>Datei(en) auswählen</translation>
     </message>
@@ -9870,17 +9870,21 @@ Es ist angenehm anzusehen und wahnsinnig schnell! 🚀</translation>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+132"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
         <source>Save attachment</source>
         <translation>Anhang speichern</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+53"/>
+        <location line="+30"/>
         <source>Failed to copy attachment: %1</source>
         <translation>Fehler beim Kopieren des Anhangs: %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-112"/>
+        <location line="+21"/>
+        <location line="+61"/>
+        <location line="+31"/>
         <source>download failed</source>
         <translation>Download fehlgeschlagen</translation>
     </message>
@@ -9890,12 +9894,14 @@ Es ist angenehm anzusehen und wahnsinnig schnell! 🚀</translation>
         <translation>Fehler beim Senden des Anhangs '%1': %2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source>Failed to fetch attachment '%1': no active Matrix session</source>
         <translation>Fehler beim Abrufen des Anhangs '%1': keine aktive Matrix-Sitzung</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="-249"/>
+        <location line="+21"/>
+        <location line="+262"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Fehler beim Abrufen des Anhangs '%1': %2</translation>
     </message>

@@ -2025,6 +2025,7 @@ dependencies = [
  "futures-util",
  "hickory-resolver",
  "http-body-util",
+ "httpdate",
  "hyper",
  "hyper-util",
  "image",

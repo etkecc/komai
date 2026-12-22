@@ -9824,7 +9824,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>取消釘選訊息失敗：%1</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+71"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+175"/>
         <source>Select file(s)</source>
         <translation>選取檔案</translation>
     </message>
@@ -9853,17 +9853,21 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 （%1）</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+132"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
         <source>Save attachment</source>
         <translation>儲存附件</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+53"/>
+        <location line="+30"/>
         <source>Failed to copy attachment: %1</source>
         <translation>複製附件失敗：%1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-112"/>
+        <location line="+21"/>
+        <location line="+61"/>
+        <location line="+31"/>
         <source>download failed</source>
         <translation>下載失敗</translation>
     </message>
@@ -9873,12 +9877,14 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>傳送附件「%1」失敗：%2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source>Failed to fetch attachment '%1': no active Matrix session</source>
         <translation>擷取附件「%1」失敗：無作用中的 Matrix 工作階段</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="-249"/>
+        <location line="+21"/>
+        <location line="+262"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>擷取附件「%1」失敗：%2</translation>
     </message>

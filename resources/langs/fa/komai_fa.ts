@@ -9824,7 +9824,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>برداشتن سنجاق پیام ناموفق بود: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+71"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+175"/>
         <source>Select file(s)</source>
         <translation>انتخاب فایل(ها)</translation>
     </message>
@@ -9853,17 +9853,21 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+132"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
         <source>Save attachment</source>
         <translation>ذخیره پیوست</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+53"/>
+        <location line="+30"/>
         <source>Failed to copy attachment: %1</source>
         <translation>خطا در کپی کردن پیوست: %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-112"/>
+        <location line="+21"/>
+        <location line="+61"/>
+        <location line="+31"/>
         <source>download failed</source>
         <translation>دانلود ناموفق بود</translation>
     </message>
@@ -9873,12 +9877,14 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>ارسال پیوست '%1' ناموفق بود: %2</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+25"/>
         <source>Failed to fetch attachment '%1': no active Matrix session</source>
         <translation>دریافت پیوست '%1' ناموفق بود: نشست فعال Matrix وجود ندارد</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="-249"/>
+        <location line="+21"/>
+        <location line="+262"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>دریافت پیوست '%1' با خطا مواجه شد: %2</translation>
     </message>

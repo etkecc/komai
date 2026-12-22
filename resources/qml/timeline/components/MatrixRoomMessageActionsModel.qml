@@ -243,7 +243,7 @@ Item {
     }
 
     function copyMedia(targetEventId) {
-        TimelineManager.copyActiveMatrixTimelineMedia(String(targetEventId || ""));
+        return TimelineManager.copyActiveMatrixTimelineMedia(String(targetEventId || ""));
     }
 
     function copyLinkToEvent(eventId) {

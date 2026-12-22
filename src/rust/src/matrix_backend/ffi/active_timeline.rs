@@ -278,7 +278,6 @@ pub(crate) fn matrix_download_active_room_timeline_media_to_file(
     item_id: &str,
     source_key: &str,
     dest_path: &str,
-    private_file: bool,
 ) -> Result<(), String> {
     ffi_block_on(
         context,
@@ -288,7 +287,6 @@ pub(crate) fn matrix_download_active_room_timeline_media_to_file(
             item_id,
             source_key,
             std::path::Path::new(dest_path),
-            private_file,
         ),
     )
 }

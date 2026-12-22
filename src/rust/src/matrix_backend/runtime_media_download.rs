@@ -205,17 +205,17 @@ pub async fn fetch_active_room_timeline_media_content_with_progress(
 }
 
 /// Writes the full file of the media `source_key` names (the item's current
-/// media without a key) to `dest` without holding it in memory.
+/// media without a key) to `dest`, an entry of the timeline media cache,
+/// without holding it in memory.
 ///
 /// The body goes into a `partial-XXXXXX` file beside `dest` (encrypted media:
 /// ciphertext into an unnamed temporary file, then decrypted into it, the hash
-/// checked at the end), which is renamed over `dest` once complete, so `dest`
-/// only ever holds a whole file. `private` is for the media cache: the file
-/// is owner-only on Unix (Windows applies the directory's ACL), and a complete
-/// file already at `dest` is kept, since that is the same source another
-/// player published (and may be playing; Windows refuses to replace a file in
-/// use). Save As gets the default mode and replaces `dest`. Nothing goes into
-/// the SDK media store: `dest` is the copy later reads use.
+/// checked at the end), which is renamed to `dest` once complete, so `dest`
+/// only ever holds a whole file. The file is owner-only on Unix (Windows
+/// applies the directory's ACL). A complete file already at `dest` is kept:
+/// another player published the same source meanwhile, and may be playing
+/// it. Nothing goes into the SDK media store: `dest` is the copy later reads
+/// use.
 ///
 /// The file I/O is synchronous: FFI callers drive this future with
 /// `block_on` on their own worker thread, not on a runtime worker.
@@ -224,21 +224,20 @@ pub async fn download_active_room_timeline_media_to_file(
     item_id: &str,
     source_key: &str,
     dest: &Path,
-    private: bool,
 ) -> Result<(), String> {
     let item_id = item_id.trim();
     let (client, media_request, request) = full_file_request(handle_id, item_id, source_key.trim())?;
     let (Some(dir), Some(file_name)) = (dest.parent(), dest.file_name()) else {
         return Err(format!("invalid media destination '{}'", dest.display()));
     };
-    // On Windows this is a verbatim (`\\?\`) path, which file APIs accept
-    // past MAX_PATH; the no-replace publish passes it to MoveFileExW as is.
+    // On Windows a verbatim (`\\?\`) path, which file APIs accept past
+    // MAX_PATH; the no-replace publish passes it to MoveFileExW as is.
     let dir = dir
         .canonicalize()
         .map_err(|e| format!("media destination folder '{}': {e}", dir.display()))?;
     let dir = dir.as_path();
     let dest = &dir.join(file_name);
-    let mut staging = create_staging_file(dir, private)?;
+    let mut staging = create_staging_file(dir)?;
     let write_error = |e: std::io::Error| format!("failed to write media file: {e}");
 
     if let Some(content) = cached_media_content(&client, &request).await {
@@ -292,17 +291,17 @@ pub async fn download_active_room_timeline_media_to_file(
         return Err("media download returned no data".to_owned());
     }
     // Closes the file; the path guard still deletes it until it is renamed.
-    publish_media_file(staging.into_temp_path(), dest, private)?;
+    publish_media_file(staging.into_temp_path(), dest)?;
     tracing::info!(handle_id, item_id, size, "media download: written to file");
     Ok(())
 }
 
-/// A new, empty `partial-XXXXXX` file in `dir`, deleted when dropped. A
-/// visible name, so the media cache purge (which skips dot files) collects
-/// what a crash leaves behind. Opened plainly (`create_new`), without the
-/// temporary-file attributes `tempfile` would set on Windows, since this
-/// file becomes the destination.
-fn create_staging_file(dir: &Path, private: bool) -> Result<tempfile::NamedTempFile, String> {
+/// A new, empty, owner-only (on Unix) `partial-XXXXXX` file in `dir`, deleted
+/// when dropped. A visible name, so the media cache purge (which skips dot
+/// files) collects what a crash leaves behind. Opened plainly (`create_new`),
+/// without the temporary-file attributes `tempfile` would set on Windows,
+/// since this file becomes the cache entry.
+fn create_staging_file(dir: &Path) -> Result<tempfile::NamedTempFile, String> {
     tempfile::Builder::new()
         .prefix("partial-")
         .rand_bytes(6)
@@ -310,51 +309,33 @@ fn create_staging_file(dir: &Path, private: bool) -> Result<tempfile::NamedTempF
             let mut options = std::fs::OpenOptions::new();
             options.write(true).create_new(true);
             #[cfg(unix)]
-            if private {
+            {
                 use std::os::unix::fs::OpenOptionsExt;
                 options.mode(0o600);
             }
-            #[cfg(not(unix))]
-            let _ = private;
             options.open(path)
         })
         .map_err(|e| format!("failed to create a media file in '{}': {e}", dir.display()))
 }
 
-/// Renames `staging` over `dest`, or with `keep_existing` keeps a complete
-/// file already there (see `download_active_room_timeline_media_to_file`).
-/// `staging` is deleted unless it was renamed.
-fn publish_media_file(
-    staging: tempfile::TempPath,
-    dest: &Path,
-    keep_existing: bool,
-) -> Result<(), String> {
-    let result = if keep_existing {
-        // Atomically refuses to replace: another player may already be
-        // playing the file there, and replacing it would keep both copies on
-        // disk until that player closes its file.
-        staging.persist_noclobber(dest).map_err(|e| {
-            // Dropping the returned path deletes the staging file.
-            e.error
-        })
-    } else {
-        std::fs::rename(&staging, dest).map(|()| {
-            // Already renamed: nothing left for the guard to delete.
-            let _ = staging.keep();
-        })
-    };
-    match result {
+/// Publishes `staging` as `dest` without replacing a file already there
+/// (atomically), and takes a complete file found there as the result. The
+/// staging file is deleted unless it became `dest`.
+fn publish_media_file(staging: tempfile::TempPath, dest: &Path) -> Result<(), String> {
+    match staging.persist_noclobber(dest) {
         Ok(()) => Ok(()),
-        Err(e) if keep_existing && is_complete_file(dest) => {
+        Err(e) if is_complete_file(dest) => {
             tracing::info!(
-                "media download: kept the file already at '{}' ({e})",
-                dest.display()
+                "media download: kept the file already at '{}' ({})",
+                dest.display(),
+                e.error
             );
             Ok(())
         }
         Err(e) => Err(format!(
-            "failed to move the media file into '{}': {e}",
-            dest.display()
+            "failed to move the media file into '{}': {}",
+            dest.display(),
+            e.error
         )),
     }
 }
@@ -372,13 +353,15 @@ fn is_complete_file(path: &Path) -> bool {
 /// endpoint's `M_UNKNOWN_TOKEN` 401 it retries once, as matrix-sdk's own
 /// requests do: with the current access token if the session rotated it
 /// meanwhile, else after refreshing it. Unlike matrix-sdk it does not report
-/// a rejected refresh as a session end; the next SDK request does.
+/// a rejected refresh as a session end; the next SDK request does. Failures
+/// to connect, 5xx and 429 responses are retried a few times.
 async fn send_media_download_request(
     client: &Client,
     mxc_uri: &MxcUri,
 ) -> Result<reqwest::Response, String> {
     let (url, authenticated) = media_download_url(client, mxc_uri).await?;
     let mut retried = false;
+    let mut transient_failures = 0;
     loop {
         let access_token = if authenticated {
             Some(
@@ -400,11 +383,24 @@ async fn send_media_download_request(
         if let Some(access_token) = &access_token {
             request = request.bearer_auth(access_token);
         }
-        let response = request
-            .send()
-            .await
-            .map_err(|e| format!("media download request failed: {e}"))?;
+        let response = match request.send().await {
+            Ok(response) => response,
+            Err(e)
+                if (e.is_connect() || e.is_timeout())
+                    && wait_before_retry(&mut transient_failures, None).await =>
+            {
+                continue;
+            }
+            Err(e) => return Err(format!("media download request failed: {e}")),
+        };
         let status = response.status();
+        if status.is_server_error() || status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+            let requested = requested_retry_delay(response).await;
+            if wait_before_retry(&mut transient_failures, requested).await {
+                continue;
+            }
+            return Err(format!("media download failed with HTTP {status}"));
+        }
         if let Some(access_token) = access_token
             && status == reqwest::StatusCode::UNAUTHORIZED
             && !retried
@@ -426,6 +422,61 @@ async fn send_media_download_request(
         }
         return Ok(response);
     }
+}
+
+/// Like matrix-sdk, a few retries with backoff (1, 2, 4 s) for a homeserver
+/// that is briefly unreachable, overloaded, rate limiting or restarting,
+/// waiting longer when the server asks to. False once the retries are used
+/// up, or when the server asks for more than a minute.
+async fn wait_before_retry(transient_failures: &mut u32, requested: Option<Duration>) -> bool {
+    let Some(delay) = retry_delay(*transient_failures, requested) else {
+        return false;
+    };
+    tokio::time::sleep(delay).await;
+    *transient_failures += 1;
+    true
+}
+
+fn retry_delay(transient_failures: u32, requested: Option<Duration>) -> Option<Duration> {
+    const MAX_DELAY: Duration = Duration::from_secs(60);
+    if transient_failures >= 3 || requested.is_some_and(|delay| delay > MAX_DELAY) {
+        return None;
+    }
+    let backoff = Duration::from_secs(1 << transient_failures);
+    Some(requested.map_or(backoff, |delay| delay.max(backoff)))
+}
+
+/// The delay an error response asks for: its Retry-After header (seconds or
+/// an HTTP date) or, for a rate limit, the Matrix error's `retry_after_ms`.
+async fn requested_retry_delay(response: reqwest::Response) -> Option<Duration> {
+    let header = response
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|value| value.to_str().ok())
+        .and_then(parse_retry_after);
+    if header.is_some() || response.status() != reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return header;
+    }
+    retry_after_ms(&error_body_start(response).await)
+}
+
+fn parse_retry_after(value: &str) -> Option<Duration> {
+    let value = value.trim();
+    value.parse().map(Duration::from_secs).ok().or_else(|| {
+        let date = httpdate::parse_http_date(value).ok()?;
+        Some(
+            date.duration_since(std::time::SystemTime::now())
+                .unwrap_or_default(),
+        )
+    })
+}
+
+fn retry_after_ms(body: &str) -> Option<Duration> {
+    serde_json::from_str::<serde_json::Value>(body)
+        .ok()?
+        .get("retry_after_ms")?
+        .as_u64()
+        .map(Duration::from_millis)
 }
 
 /// The first few KiB of an error response's body, read within a few
@@ -615,7 +666,7 @@ mod tests {
     use super::*;
 
     fn staging_with(dir: &Path, content: &[u8]) -> tempfile::TempPath {
-        let mut staging = create_staging_file(dir, true).expect("staging file");
+        let mut staging = create_staging_file(dir).expect("staging file");
         staging.write_all(content).expect("write staging file");
         staging.into_temp_path()
     }
@@ -623,7 +674,7 @@ mod tests {
     #[test]
     fn staging_file_is_visible_and_private() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let staging = create_staging_file(dir.path(), true).expect("staging file");
+        let staging = create_staging_file(dir.path()).expect("staging file");
         let name = staging.path().file_name().unwrap().to_string_lossy().into_owned();
         assert!(name.starts_with("partial-"), "{name}");
         assert_eq!(name.len(), "partial-".len() + 6, "{name}");
@@ -639,44 +690,69 @@ mod tests {
     }
 
     #[test]
-    fn publish_replaces_the_destination() {
+    fn publish_creates_the_file() {
         let dir = tempfile::tempdir().expect("temp dir");
         let dest = dir.path().join("media");
-        std::fs::write(&dest, b"old").unwrap();
         let staging = staging_with(dir.path(), b"new");
         let staging_path = staging.to_path_buf();
-        publish_media_file(staging, &dest, false).expect("published");
+        publish_media_file(staging, &dest).expect("published");
         assert_eq!(std::fs::read(&dest).unwrap(), b"new");
         assert!(!staging_path.exists());
     }
 
     #[test]
-    fn cache_publish_keeps_the_first_complete_file() {
+    fn publish_keeps_the_first_complete_file() {
         let dir = tempfile::tempdir().expect("temp dir");
         let dest = dir.path().join("media");
         std::fs::write(&dest, b"first").unwrap();
         let staging = staging_with(dir.path(), b"second");
         let staging_path = staging.to_path_buf();
-        publish_media_file(staging, &dest, true).expect("existing file kept");
+        publish_media_file(staging, &dest).expect("existing file kept");
         assert_eq!(std::fs::read(&dest).unwrap(), b"first");
         assert!(!staging_path.exists());
-
-        // Without keep_existing a failed rename is an error, even with a
-        // complete file at the destination.
-        let staging = staging_with(dir.path(), b"new");
-        std::fs::remove_file(&staging).unwrap();
-        assert!(publish_media_file(staging, &dest, false).is_err());
     }
 
     #[test]
-    fn cache_publish_creates_the_file() {
+    fn failed_publish_deletes_the_staging_file() {
+        // An empty file is not a complete one, and is not replaced.
         let dir = tempfile::tempdir().expect("temp dir");
         let dest = dir.path().join("media");
+        std::fs::write(&dest, b"").unwrap();
         let staging = staging_with(dir.path(), b"new");
         let staging_path = staging.to_path_buf();
-        publish_media_file(staging, &dest, true).expect("published");
-        assert_eq!(std::fs::read(&dest).unwrap(), b"new");
+        assert!(publish_media_file(staging, &dest).is_err());
         assert!(!staging_path.exists());
+    }
+
+    #[test]
+    fn retry_delays_are_read_in_every_form() {
+        assert_eq!(parse_retry_after(" 30 "), Some(Duration::from_secs(30)));
+        let in_a_minute = httpdate::fmt_http_date(
+            std::time::SystemTime::now() + Duration::from_secs(90),
+        );
+        let delay = parse_retry_after(&in_a_minute).expect("HTTP date");
+        assert!(delay > Duration::from_secs(80) && delay <= Duration::from_secs(90), "{delay:?}");
+        assert_eq!(
+            parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT"),
+            Some(Duration::ZERO)
+        );
+        assert_eq!(parse_retry_after("soon"), None);
+        assert_eq!(
+            retry_after_ms(r#"{"errcode":"M_LIMIT_EXCEEDED","retry_after_ms":30000}"#),
+            Some(Duration::from_secs(30))
+        );
+        assert_eq!(retry_after_ms("Too Many Requests"), None);
+    }
+
+    #[test]
+    fn retries_back_off_and_stop() {
+        let secs = Duration::from_secs;
+        assert_eq!(retry_delay(0, None), Some(secs(1)));
+        assert_eq!(retry_delay(1, None), Some(secs(2)));
+        assert_eq!(retry_delay(2, Some(secs(1))), Some(secs(4)));
+        assert_eq!(retry_delay(1, Some(secs(30))), Some(secs(30)));
+        assert_eq!(retry_delay(0, Some(secs(61))), None);
+        assert_eq!(retry_delay(3, None), None);
     }
 
     #[test]
@@ -687,18 +763,5 @@ mod tests {
         assert!(!is_unknown_token_error(r#"{"errcode":"M_MISSING_TOKEN","error":"x"}"#));
         assert!(!is_unknown_token_error("Unauthorized"));
         assert!(!is_unknown_token_error(""));
-    }
-
-    #[test]
-    fn failed_publish_deletes_the_staging_file() {
-        // Renaming a file over a non-empty directory fails.
-        let dir = tempfile::tempdir().expect("temp dir");
-        let directory = dir.path().join("directory");
-        std::fs::create_dir(&directory).unwrap();
-        std::fs::write(directory.join("inside"), b"x").unwrap();
-        let staging = staging_with(dir.path(), b"new");
-        let staging_path = staging.to_path_buf();
-        assert!(publish_media_file(staging, &directory, true).is_err());
-        assert!(!staging_path.exists());
     }
 }

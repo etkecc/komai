@@ -16,6 +16,7 @@
 #include <QImage>
 #include <QMimeData>
 #include <QPointer>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
@@ -26,6 +27,8 @@
 #include "logging/Logging.h"
 #include "matrix/backend/MatrixBackendRuntimeService.h"
 #include "matrix/backend/MatrixFfiBlockingContext.h"
+#include "profile/Paths.h"
+#include "settings/ui/facade/UserSettingsPage.h"
 #include "timeline/TimelineEventTypes.h"
 #include "timeline/rust/MatrixTimelineModel.h"
 #include "timeline/view/TimelineViewManagerMatrixTimelineInternal.h"
@@ -37,6 +40,107 @@
 #include "utils/Utils.h"
 
 using namespace komai::timeline::view::internal;
+
+namespace {
+
+// The media cache only ever holds complete files (they are published by
+// rename), so any non-empty one is the whole media.
+bool
+isCachedMediaFile(const QString &path)
+{
+    const QFileInfo info(path);
+    return info.isFile() && info.isReadable() && info.size() > 0;
+}
+
+// Copies in chunks, so a large video never sits in memory, and through
+// QSaveFile, so the target only ever holds the whole file (QSaveFile also
+// keeps an existing target's permissions and writes through a symlink).
+bool
+copyFileAtomically(const QString &sourcePath, const QString &targetPath, QString *error)
+{
+    QFile source(sourcePath);
+    if (!source.open(QIODevice::ReadOnly)) {
+        *error = source.errorString();
+        return false;
+    }
+    QSaveFile target(targetPath);
+    if (!target.open(QIODevice::WriteOnly)) {
+        *error = target.errorString();
+        return false;
+    }
+    QByteArray buffer(1024 * 1024, Qt::Uninitialized);
+    while (true) {
+        const auto read = source.read(buffer.data(), buffer.size());
+        if (read < 0) {
+            *error = source.errorString();
+            return false;
+        }
+        if (read == 0)
+            break;
+        if (target.write(buffer.constData(), read) != read) {
+            *error = target.errorString();
+            return false;
+        }
+    }
+    if (!target.commit()) {
+        *error = target.errorString();
+        return false;
+    }
+    return true;
+}
+
+// Downloads the media into the cache unless it is there already. File
+// actions go through the cache: the download streams there without holding
+// the file in memory, the user's target is then written by QSaveFile the same
+// way whether or not the media was cached, and a later play or copy reads it
+// from disk.
+bool
+ensureMediaCached(komai::matrix_backend::BlockingCallContext context,
+                  uint64_t handleId,
+                  const QString &itemId,
+                  const QString &sourceKey,
+                  const QString &cacheFile,
+                  QString *error)
+{
+    if (isCachedMediaFile(cacheFile))
+        return true;
+    QDir().mkpath(QFileInfo(cacheFile).path());
+    return komai::MatrixBackendRuntimeService::downloadActiveRoomTimelineMediaToFile(
+      context, handleId, itemId, sourceKey, cacheFile, error);
+}
+
+// The source key of the item's current media, taken when the user acts, so a
+// later edit of the event can't change what gets saved; empty (with a log
+// line) when the item has no media.
+QString
+currentMediaSourceKey(uint64_t handleId, const QString &itemId)
+{
+    const auto descriptor =
+      handleId == 0 ? std::nullopt
+                    : komai::MatrixBackendRuntimeService::timelineMediaDescriptor(handleId, itemId);
+    if (!descriptor) {
+        komai::logging::ui()->warn(
+          "No timeline media for item '{}' (runtime handle {})", itemId.toStdString(), handleId);
+        return {};
+    }
+    return descriptor->sourceKey;
+}
+
+void
+notifyNoMedia(const QString &message)
+{
+    if (auto *mainWindow = MainWindow::instance())
+        mainWindow->showNotification(message);
+}
+
+uint64_t
+currentMatrixBackendHandleId()
+{
+    auto *mainWindow = MainWindow::instance();
+    return mainWindow ? mainWindow->matrixBackendHandleId() : 0;
+}
+
+} // namespace
 
 QVariantList
 TimelineViewManager::matrixTimelineAttachments() const
@@ -369,9 +473,15 @@ TimelineViewManager::openActiveMatrixTimelineMedia(const QString &itemId,
     if (trimmedItemId.isEmpty())
         return false;
 
-    const auto fileName = matrixTimelineAttachmentFileName(suggestedFileName, trimmedItemId);
+    const auto fileName  = matrixTimelineAttachmentFileName(suggestedFileName, trimmedItemId);
+    const auto sourceKey = currentMediaSourceKey(currentMatrixBackendHandleId(), trimmedItemId);
+    if (sourceKey.isEmpty()) {
+        notifyNoMedia(
+          tr("Failed to fetch attachment '%1': %2").arg(fileName, tr("download failed")));
+        return false;
+    }
     fetchActiveMatrixTimelineMediaToFile(
-      trimmedItemId, matrixTimelineMediaCachePath(fileName), fileName, true);
+      trimmedItemId, sourceKey, matrixTimelineMediaCachePath(fileName), fileName, true);
     return true;
 }
 bool
@@ -384,6 +494,13 @@ TimelineViewManager::saveActiveMatrixTimelineMedia(const QString &itemId,
 
     const auto downloadsFolder = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
     const auto fileName        = matrixTimelineAttachmentFileName(suggestedFileName, trimmedItemId);
+    // Before the dialog: what is saved is the media the user chose to save.
+    const auto sourceKey = currentMediaSourceKey(currentMatrixBackendHandleId(), trimmedItemId);
+    if (sourceKey.isEmpty()) {
+        notifyNoMedia(
+          tr("Failed to fetch attachment '%1': %2").arg(fileName, tr("download failed")));
+        return false;
+    }
 
     // The dialog must stay non-blocking: a static getSaveFileName() spins a
     // nested event loop while the invoking QML signal handler is still on the
@@ -397,10 +514,10 @@ TimelineViewManager::saveActiveMatrixTimelineMedia(const QString &itemId,
     connect(dialog,
             &QFileDialog::fileSelected,
             this,
-            [this, trimmedItemId, fileName](const QString &outputPath) {
+            [this, trimmedItemId, sourceKey, fileName](const QString &outputPath) {
                 if (!outputPath.isEmpty())
                     fetchActiveMatrixTimelineMediaToFile(
-                      trimmedItemId, outputPath, fileName, false);
+                      trimmedItemId, sourceKey, outputPath, fileName, false);
             });
     dialog->show();
     return true;
@@ -435,11 +552,32 @@ TimelineViewManager::copyActiveMatrixTimelineMedia(const QString &itemId)
     const bool isImage = eventType == qml_mtx_events::EventType::ImageMessage ||
                          eventType == qml_mtx_events::EventType::Sticker;
 
-    std::thread([this, handleId, trimmedItemId, mimeType, isImage]() {
+    const auto sourceKey = currentMediaSourceKey(handleId, trimmedItemId);
+    const auto cacheFile =
+      sourceKey.isEmpty()
+        ? QString{}
+        : app_paths::cache::timelineMediaFile(UserSettings::instance()->profile(), sourceKey);
+    if (cacheFile.isEmpty()) {
+        // The caller already reports the copy as done.
+        notifyNoMedia(tr("Failed to copy attachment: %1").arg(tr("download failed")));
+        return false;
+    }
+
+    std::thread([this, handleId, trimmedItemId, sourceKey, cacheFile, mimeType, isImage]() {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
-        const auto data = komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContent(
-          context, handleId, trimmedItemId, 0, 0, false, &error);
+        std::optional<QByteArray> data;
+        if (ensureMediaCached(context, handleId, trimmedItemId, sourceKey, cacheFile, &error)) {
+            QFile file(cacheFile);
+            // readAll() returns what it got before a read error.
+            if (file.open(QIODevice::ReadOnly)) {
+                auto bytes = file.readAll();
+                if (file.error() == QFileDevice::NoError)
+                    data = std::move(bytes);
+            }
+            if (!data)
+                error = file.errorString();
+        }
 
         if (!data.has_value() || data->isEmpty()) {
             QMetaObject::invokeMethod(
@@ -571,16 +709,21 @@ TimelineViewManager::finishPendingMatrixAttachment(bool ok,
 }
 void
 TimelineViewManager::fetchActiveMatrixTimelineMediaToFile(const QString &itemId,
+                                                          const QString &sourceKey,
                                                           const QString &outputPath,
                                                           const QString &userVisibleName,
                                                           bool openAfterSave)
 {
     auto *mainWindow    = MainWindow::instance();
     const auto handleId = mainWindow ? mainWindow->matrixBackendHandleId() : 0;
-    if (handleId == 0 || activeMatrixTimelineRoomId_.isEmpty()) {
+    const auto cacheFile =
+      sourceKey.isEmpty()
+        ? QString{}
+        : app_paths::cache::timelineMediaFile(UserSettings::instance()->profile(), sourceKey);
+    if (handleId == 0 || activeMatrixTimelineRoomId_.isEmpty() || cacheFile.isEmpty()) {
         komai::logging::ui()->warn(
           "Refusing to fetch matrix-sdk timeline media without an active runtime "
-          "handle or selected matrix room");
+          "handle, selected matrix room or media");
         if (mainWindow) {
             mainWindow->showNotification(
               tr("Failed to fetch attachment '%1': no active Matrix session").arg(userVisibleName));
@@ -588,29 +731,22 @@ TimelineViewManager::fetchActiveMatrixTimelineMediaToFile(const QString &itemId,
         return;
     }
 
-    std::thread([this, handleId, itemId, outputPath, userVisibleName, openAfterSave]() {
+    std::thread([this,
+                 handleId,
+                 itemId,
+                 sourceKey,
+                 cacheFile,
+                 outputPath,
+                 userVisibleName,
+                 openAfterSave]() {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
-        const auto data = komai::MatrixBackendRuntimeService::fetchActiveRoomTimelineMediaContent(
-          context, handleId, itemId, 0, 0, false, &error);
-        bool ok = data.has_value() && !data->isEmpty();
-
-        if (ok) {
-            QFileInfo outputInfo(outputPath);
-            QDir().mkpath(outputInfo.absolutePath());
-
-            QFile outputFile(outputPath);
-            if (!outputFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-                ok    = false;
-                error = outputFile.errorString();
-            } else if (outputFile.write(*data) != data->size()) {
-                ok    = false;
-                error = outputFile.errorString();
-            } else {
-                outputFile.close();
-                utils::markFileAsFromWeb(outputPath);
-            }
-        }
+        QDir().mkpath(QFileInfo(outputPath).absolutePath());
+        const bool ok =
+          ensureMediaCached(context, handleId, itemId, sourceKey, cacheFile, &error) &&
+          copyFileAtomically(cacheFile, outputPath, &error);
+        if (ok)
+            utils::markFileAsFromWeb(outputPath);
 
         QMetaObject::invokeMethod(
           this,

@@ -420,6 +420,10 @@ timelineMediaOpenFile(QStringView profileId, QStringView sourceKey, QStringView 
     if (!isSourceKey(sourceKey) || fileName.isEmpty() || fileName == u"." || fileName == u".." ||
         fileName.contains(u'/'))
         return {};
+#ifdef Q_OS_WIN
+    if (fileName.contains(u'\\'))
+        return {};
+#endif
     return timelineMediaOpenDirectory(profileId) + u'/' + sourceKey.toString() + u'/' +
            fileName.toString();
 }

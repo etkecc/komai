@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026.12.22.0
+
+🎉 **Komai uses much less memory** in long rooms, with GIFs and videos, in the media viewer, and for rooms in the background. Played media is no longer downloaded twice ([2c45b2fc5](https://github.com/etkecc/komai/commit/2c45b2fc5), [a87beb6cc](https://github.com/etkecc/komai/commit/a87beb6cc), [e1eab33d9](https://github.com/etkecc/komai/commit/e1eab33d9), [15cdb53e7](https://github.com/etkecc/komai/commit/15cdb53e7), [3ef13d17a](https://github.com/etkecc/komai/commit/3ef13d17a), [0149c8546](https://github.com/etkecc/komai/commit/0149c8546), [2b387d5c3](https://github.com/etkecc/komai/commit/2b387d5c3), [9df617719](https://github.com/etkecc/komai/commit/9df617719), [765e73c57](https://github.com/etkecc/komai/commit/765e73c57), [01f8bf59d](https://github.com/etkecc/komai/commit/01f8bf59d), [9ae51c4b6](https://github.com/etkecc/komai/commit/9ae51c4b6), [aab4b5e5f](https://github.com/etkecc/komai/commit/aab4b5e5f), [bd14c6aad](https://github.com/etkecc/komai/commit/bd14c6aad), [cc6261825](https://github.com/etkecc/komai/commit/cc6261825), [f60439682](https://github.com/etkecc/komai/commit/f60439682), [17ccca2a0](https://github.com/etkecc/komai/commit/17ccca2a0), [29482b4ab](https://github.com/etkecc/komai/commit/29482b4ab)).
+
+- 🔒 Security: logging out removes cached media, and profile folders are private to your user ([fbc3b3712](https://github.com/etkecc/komai/commit/fbc3b3712), [0c6927aa2](https://github.com/etkecc/komai/commit/0c6927aa2)).
+- ✨ Feature: GIFs animate in the media viewer ([a8de63fe2](https://github.com/etkecc/komai/commit/a8de63fe2)).
+- ✨ Feature: Ctrl+S (Cmd+S on macOS) saves the media shown in the media viewer ([4c97f7a72](https://github.com/etkecc/komai/commit/4c97f7a72)).
+- 🐛 Fix: a rare crash when switching rooms quickly ([167a6b48a](https://github.com/etkecc/komai/commit/167a6b48a)).
+- 🐛 Fix: the room list no longer stays outdated after some updates ([9a238ee87](https://github.com/etkecc/komai/commit/9a238ee87)).
+- 🐛 Fix: GIF-style videos no longer freeze on one frame when you return to a room ([15cdb53e7](https://github.com/etkecc/komai/commit/15cdb53e7)).
+- 🐛 Fix: a failed save no longer leaves a truncated file ([9ae51c4b6](https://github.com/etkecc/komai/commit/9ae51c4b6)).
+- 🐛 Fix: **Open in external program** no longer mixes up attachments with the same name ([c091ada3a](https://github.com/etkecc/komai/commit/c091ada3a), [a0db21f03](https://github.com/etkecc/komai/commit/a0db21f03)).
+- 🐛 Fix: Save, Open or Copy on a message you just sent no longer picks another room's attachment ([73ce92d61](https://github.com/etkecc/komai/commit/73ce92d61)).
+- 🐛 Fix: animated images no longer show the previous message's animation ([51230c9d5](https://github.com/etkecc/komai/commit/51230c9d5), [31c91edc8](https://github.com/etkecc/komai/commit/31c91edc8)).
+- 🐛 Fix: closing a streamed video no longer downloads it in full ([3c5d6bb43](https://github.com/etkecc/komai/commit/3c5d6bb43)).
+- 🔧 Build: the Matrix SDK is updated to 0.21.0 ([daa82f86a](https://github.com/etkecc/komai/commit/daa82f86a)).
+
 ## 2026.12.18.0
 
 - 🔒 Security: the Matrix SDK is updated to 0.20.1, which fixes 4 critical flaws in verification. A malicious homeserver could get its own keys trusted when you verify with your recovery key, a QR code or emoji (GHSA-f7mj-mq4w-h54w, GHSA-45gv-27rj-p9hg, GHSA-847h-2gmw-xp5h, GHSA-88h7-52fr-r3r8) ([56b2781e7](https://github.com/etkecc/komai/commit/56b2781e7)).

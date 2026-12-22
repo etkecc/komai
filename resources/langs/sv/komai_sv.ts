@@ -3776,7 +3776,7 @@ Om problemet kvarstår kan du logga ut och logga in igen, men detta raderar din 
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Vidarebefordra</translation>
     </message>
@@ -3791,12 +3791,12 @@ Om problemet kvarstår kan du logga ut och logga in igen, men detta raderar din 
         <translation>Kopiera</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Spara</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Stäng</translation>
     </message>

@@ -3782,7 +3782,7 @@ You may optionally provide a reason for others to accept your knock:</source>
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Переслати</translation>
     </message>
@@ -3797,12 +3797,12 @@ You may optionally provide a reason for others to accept your knock:</source>
         <translation>Копіювати</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>

@@ -3776,7 +3776,7 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Encaminhar</translation>
     </message>
@@ -3791,12 +3791,12 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
         <translation>Copiar</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Salvar</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>

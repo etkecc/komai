@@ -3776,7 +3776,7 @@ Vi povas aldoni noton, pri kial oni akceptu vian frapadon:</translation>
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Plusendi</translation>
     </message>
@@ -3791,12 +3791,12 @@ Vi povas aldoni noton, pri kial oni akceptu vian frapadon:</translation>
         <translation>Kopii</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Konservi</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Fermi</translation>
     </message>

@@ -3782,7 +3782,7 @@ Jeśli problem będzie się powtarzał, możesz się wylogować i zalogować pon
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Przekaż dalej</translation>
     </message>
@@ -3797,12 +3797,12 @@ Jeśli problem będzie się powtarzał, możesz się wylogować i zalogować pon
         <translation>Kopiuj</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Zapisz</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>

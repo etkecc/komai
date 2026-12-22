@@ -264,6 +264,7 @@ In the media overlay / image viewer:
 | --- | --- |
 | `Escape` | Close the overlay |
 | `Ctrl+C` | Copy the current media |
+| `Ctrl+S` | Save the current media |
 | `Left` / `H` | Show the previous media item in gallery mode |
 | `Right` / `L` | Show the next media item in gallery mode |
 | `Space` | Toggle video playback |

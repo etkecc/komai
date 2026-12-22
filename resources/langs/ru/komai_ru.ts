@@ -3782,7 +3782,7 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MediaOverlay</name>
     <message>
-        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+712"/>
+        <location filename="../../qml/dialogs/media/MediaOverlay.qml" line="+719"/>
         <source>Forward</source>
         <translation>Переслать</translation>
     </message>
@@ -3797,12 +3797,12 @@ If the problem persists, you can log out and sign in again, but this will delete
         <translation>Копировать</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+34"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>

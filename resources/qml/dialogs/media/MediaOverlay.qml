@@ -308,6 +308,13 @@ Window {
         onActivated: mediaOverlay.copyCurrentMedia()
     }
 
+    // The Save button's action, so the overlay closes before the Save dialog
+    // opens, as on a click.
+    Shortcut {
+        sequences: [StandardKey.Save]
+        onActivated: downloadButton.clicked()
+    }
+
     // --- Visual tree ---
     // Stacking order (bottom to top):
     //   1. keyCatcher (focus/key handling, no visuals)
@@ -787,6 +794,10 @@ Window {
                 KeyNavigation.tab: closeButton
                 KeyNavigation.backtab: copyButton
 
+                // The overlay stays open until the queued close runs, so a
+                // second Ctrl+S or click before that would open a second dialog.
+                property bool saveRequested: false
+
                 iconSource: ":/icons/icons/ui/download.svg"
                 labelText: qsTr("Save")
                 textColor: actionButtonColor
@@ -795,6 +806,9 @@ Window {
                 hoverBackgroundColor: actionButtonHoverBackgroundColor
 
                 onClicked: {
+                    if (saveRequested)
+                        return;
+                    saveRequested = true;
                     const roomRef = mediaOverlay.room;
                     const eventRef = mediaOverlay.eventId;
                     const urlRef = mediaOverlay.url;

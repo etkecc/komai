@@ -475,13 +475,15 @@ TimelineViewManager::openActiveMatrixTimelineMedia(const QString &itemId,
 
     const auto fileName  = matrixTimelineAttachmentFileName(suggestedFileName, trimmedItemId);
     const auto sourceKey = currentMediaSourceKey(currentMatrixBackendHandleId(), trimmedItemId);
-    if (sourceKey.isEmpty()) {
+    // Empty without media, or for a file name like ".." that no real attachment has.
+    const auto outputPath = app_paths::cache::timelineMediaOpenFile(
+      UserSettings::instance()->profile(), sourceKey, fileName);
+    if (outputPath.isEmpty()) {
         notifyNoMedia(
           tr("Failed to fetch attachment '%1': %2").arg(fileName, tr("download failed")));
         return false;
     }
-    fetchActiveMatrixTimelineMediaToFile(
-      trimmedItemId, sourceKey, matrixTimelineMediaCachePath(fileName), fileName, true);
+    fetchActiveMatrixTimelineMediaToFile(trimmedItemId, sourceKey, outputPath, fileName, true);
     return true;
 }
 bool
@@ -741,10 +743,13 @@ TimelineViewManager::fetchActiveMatrixTimelineMediaToFile(const QString &itemId,
                  openAfterSave]() {
         const auto context = komai::matrix_backend::blockingCallContext();
         QString error;
-        QDir().mkpath(QFileInfo(outputPath).absolutePath());
-        const bool ok =
-          ensureMediaCached(context, handleId, itemId, sourceKey, cacheFile, &error) &&
-          copyFileAtomically(cacheFile, outputPath, &error);
+        // The folder is made only once the media is cached: the hourly purge
+        // removes empty folders under media/open.
+        bool ok = ensureMediaCached(context, handleId, itemId, sourceKey, cacheFile, &error);
+        if (ok) {
+            QDir().mkpath(QFileInfo(outputPath).absolutePath());
+            ok = copyFileAtomically(cacheFile, outputPath, &error);
+        }
         if (ok)
             utils::markFileAsFromWeb(outputPath);
 

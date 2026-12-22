@@ -16,6 +16,7 @@
 #include <QPainterPath>
 #include <QRandomGenerator>
 #include <QScreen>
+#include <QStandardPaths>
 #include <QThreadPool>
 #include <QTimer>
 
@@ -86,7 +87,8 @@ purgeFilesInDir(const QString &dirPath)
     QDir dir(dirPath,
              "",
              QDir::SortFlags(QDir::Name | QDir::IgnoreCase),
-             QDir::Filter::Writable | QDir::Filter::NoDotAndDotDot | QDir::Filter::Files);
+             QDir::Filter::Writable | QDir::Filter::NoDotAndDotDot | QDir::Filter::Files |
+               QDir::Filter::Hidden);
 
     for (const auto &fileInfo : dir.entryInfoList()) {
         if (fileInfo.fileTime(QFile::FileTime::FileAccessTime)
@@ -356,6 +358,15 @@ MxcImageProvider::resetFetchBackoff()
 MxcImageProvider::MxcImageProvider()
   : QQuickAsyncImageProvider()
 {
+    // Older versions kept "Open in external program" copies in this folder,
+    // shared by all profiles. Nothing else ever removes it.
+    const auto appCache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (!appCache.isEmpty()) {
+        QThreadPool::globalInstance()->start([appCache] {
+            QDir(appCache + QStringLiteral("/matrix-runtime-media")).removeRecursively();
+        });
+    }
+
     auto timer = new QTimer(this);
     timer->setInterval(std::chrono::hours(1));
     connect(timer, &QTimer::timeout, this, [] {
@@ -368,22 +379,28 @@ MxcImageProvider::MxcImageProvider()
                 purgeFilesInDir(baseDir + QStringLiteral("/full"));
             };
 
+            // Purges each subdirectory of root and removes the ones left empty.
+            auto purgeSubdirectories = [](const QString &root, auto purgeDir) {
+                QDir rootDir(root,
+                             "",
+                             QDir::SortFlags(QDir::Name | QDir::IgnoreCase),
+                             QDir::Filter::NoDotAndDotDot | QDir::Filter::Dirs);
+                for (const auto &dirInfo : rootDir.entryInfoList()) {
+                    purgeDir(dirInfo.absoluteFilePath());
+                    // Fails unless empty, so a file written meanwhile stays.
+                    rootDir.rmdir(dirInfo.fileName());
+                }
+            };
+
             // Purge shared media
             purgeMediaDir(app_paths::cache::sharedMediaDirectory(profile));
             purgeFilesInDir(app_paths::cache::timelineMediaDirectory(profile));
+            purgeSubdirectories(app_paths::cache::timelineMediaOpenDirectory(profile),
+                                purgeFilesInDir);
 
             // Purge per-room media and remove empty room directories
-            const auto roomsRoot = app_paths::cache::mediaRoot(profile) + QStringLiteral("/rooms");
-            QDir roomsDir(roomsRoot,
-                          "",
-                          QDir::SortFlags(QDir::Name | QDir::IgnoreCase),
-                          QDir::Filter::NoDotAndDotDot | QDir::Filter::Dirs);
-            for (const auto &roomDirInfo : roomsDir.entryInfoList()) {
-                purgeMediaDir(roomDirInfo.absoluteFilePath());
-                QDir roomDir(roomDirInfo.absoluteFilePath());
-                if (roomDir.isEmpty())
-                    roomDir.removeRecursively();
-            }
+            purgeSubdirectories(app_paths::cache::mediaRoot(profile) + QStringLiteral("/rooms"),
+                                purgeMediaDir);
         });
     });
     timer->start();

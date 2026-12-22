@@ -393,13 +393,35 @@ timelineMediaDirectory(QStringView profileId)
     return mediaRoot(profileId) + QStringLiteral("/timeline");
 }
 
+static bool
+isSourceKey(QStringView sourceKey)
+{
+    static const QRegularExpression hexDigest(QStringLiteral("^[0-9a-f]{64}$"));
+    return hexDigest.matchView(sourceKey).hasMatch();
+}
+
 QString
 timelineMediaFile(QStringView profileId, QStringView sourceKey)
 {
-    static const QRegularExpression hexDigest(QStringLiteral("^[0-9a-f]{64}$"));
-    if (!hexDigest.matchView(sourceKey).hasMatch())
+    if (!isSourceKey(sourceKey))
         return {};
     return timelineMediaDirectory(profileId) + u'/' + sourceKey.toString();
+}
+
+QString
+timelineMediaOpenDirectory(QStringView profileId)
+{
+    return mediaRoot(profileId) + QStringLiteral("/open");
+}
+
+QString
+timelineMediaOpenFile(QStringView profileId, QStringView sourceKey, QStringView fileName)
+{
+    if (!isSourceKey(sourceKey) || fileName.isEmpty() || fileName == u"." || fileName == u".." ||
+        fileName.contains(u'/'))
+        return {};
+    return timelineMediaOpenDirectory(profileId) + u'/' + sourceKey.toString() + u'/' +
+           fileName.toString();
 }
 
 static QString

@@ -30,9 +30,6 @@ matrixPendingAttachmentThumbnail(const QString &filePath, const QString &mimeTyp
 QString
 matrixTimelineAttachmentFileName(const QString &suggestedFileName, const QString &itemId);
 
-QString
-matrixTimelineMediaCachePath(const QString &fileName);
-
 bool
 isForwardableActiveMatrixTimelineTextKind(const QString &itemKind);
 

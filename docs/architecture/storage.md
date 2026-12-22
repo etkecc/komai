@@ -47,6 +47,8 @@ Cache root:
 - app-managed media cache root -> `.../media`
 - shared app media cache -> `.../media/shared`
 - room app media cache -> `.../media/rooms/<base64url(room-id)>`
+- timeline media files (played, animated, saved) -> `.../media/timeline/<sha256(media-source)>`
+- "Open in external program" copies -> `.../media/open/<sha256(media-source)>/<file-name>`
 - log directory -> `.../logs`
 - HTTP cache directory -> `.../http`
 

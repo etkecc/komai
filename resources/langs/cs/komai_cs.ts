@@ -9887,7 +9887,7 @@ Zdá se to příjemné pro oko a šíleně rychlé! 🚀</translation>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+147"/>
         <source>Save attachment</source>
         <translation>Uložit přílohu</translation>
     </message>
@@ -9898,8 +9898,8 @@ Zdá se to příjemné pro oko a šíleně rychlé! 🚀</translation>
         <translation>Nepodařilo se zkopírovat přílohu: %1</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+21"/>
+        <location line="-111"/>
+        <location line="+20"/>
         <location line="+61"/>
         <location line="+31"/>
         <source>download failed</source>
@@ -9916,9 +9916,9 @@ Zdá se to příjemné pro oko a šíleně rychlé! 🚀</translation>
         <translation>Nepodařilo se načíst přílohu '%1': žádná aktivní relace Matrix</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <location line="+21"/>
-        <location line="+262"/>
+        <location line="-248"/>
+        <location line="+20"/>
+        <location line="+265"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Nepodařilo se načíst přílohu '%1': %2</translation>
     </message>

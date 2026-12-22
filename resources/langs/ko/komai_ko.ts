@@ -9853,7 +9853,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+147"/>
         <source>Save attachment</source>
         <translation>첨부 파일 저장</translation>
     </message>
@@ -9864,8 +9864,8 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>첨부 파일을 복사하지 못했습니다: %1</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+21"/>
+        <location line="-111"/>
+        <location line="+20"/>
         <location line="+61"/>
         <location line="+31"/>
         <source>download failed</source>
@@ -9882,9 +9882,9 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>첨부 파일 '%1' 가져오기 실패: 활성 Matrix 세션 없음</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <location line="+21"/>
-        <location line="+262"/>
+        <location line="-248"/>
+        <location line="+20"/>
+        <location line="+265"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>첨부 파일 '%1' 가져오기 실패: %2</translation>
     </message>

@@ -9853,7 +9853,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+147"/>
         <source>Save attachment</source>
         <translation>保存附件</translation>
     </message>
@@ -9864,8 +9864,8 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>复制附件失败：%1</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+21"/>
+        <location line="-111"/>
+        <location line="+20"/>
         <location line="+61"/>
         <location line="+31"/>
         <source>download failed</source>
@@ -9882,9 +9882,9 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>获取附件 '%1' 失败：没有活动的 Matrix 会话</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <location line="+21"/>
-        <location line="+262"/>
+        <location line="-248"/>
+        <location line="+20"/>
+        <location line="+265"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>获取附件 '%1' 失败：%2</translation>
     </message>

@@ -117,6 +117,18 @@ timelineMediaDirectory(QStringView profileId);
 QString
 timelineMediaFile(QStringView profileId, QStringView sourceKey);
 
+/// Copy of a timeline item's media handed to an external program, under its
+/// original file name, which external programs go by. One folder per media
+/// source, so attachments sharing a name don't overwrite each other and the
+/// same media reuses its copy. Empty unless sourceKey is a hex SHA-256 and
+/// fileName a plain file name.
+QString
+timelineMediaOpenFile(QStringView profileId, QStringView sourceKey, QStringView fileName);
+
+/// Directory of the timelineMediaOpenFile() folders.
+QString
+timelineMediaOpenDirectory(QStringView profileId);
+
 /// Cache path for a downloaded media file.
 /// If roomId is non-empty the file is placed under the room's directory,
 /// otherwise under the shared directory.

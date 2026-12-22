@@ -38,6 +38,8 @@ Filesystem path patterns:
 - Shared media cache entry: `~/.cache/komai/profiles/<profile-id>/media/shared/full/<base64url(mxc-id)>.<ext>`
 - Room media cache entry: `~/.cache/komai/profiles/<profile-id>/media/rooms/<base64url(room-id)>/full/<base64url(mxc-id)>.<ext>`
 - Media thumbnails: `~/.cache/komai/profiles/<profile-id>/media/{shared|rooms/<base64url(room-id)>}/thumbnails/<base64url(mxc-id)>_<w>x<h>_<crop|scale>_radius<r>`
+- Played, animated and saved timeline media: `~/.cache/komai/profiles/<profile-id>/media/timeline/<sha256(media-source)>`
+- Copies for "Open in external program": `~/.cache/komai/profiles/<profile-id>/media/open/<sha256(media-source)>/<file-name>`
 - Room-avatar cache: `~/.cache/komai/profiles/<profile-id>/notifications/room-avatar-<base64url(room-id)>.png`
 
 Secret-store key prefixes (for `secret_service` and `file` fallback map keys).

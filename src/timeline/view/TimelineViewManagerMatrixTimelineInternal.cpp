@@ -6,9 +6,7 @@
 
 #include <cmath>
 
-#include <QDir>
 #include <QFileInfo>
-#include <QStandardPaths>
 #include <QUrl>
 
 #include "chat/ChatPage.h"
@@ -66,20 +64,6 @@ matrixTimelineAttachmentFileName(const QString &suggestedFileName, const QString
         return trimmedItemId + QStringLiteral(".bin");
 
     return QStringLiteral("matrix-attachment.bin");
-}
-
-QString
-matrixTimelineMediaCachePath(const QString &fileName)
-{
-    auto baseDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
-    if (baseDir.isEmpty())
-        baseDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
-    if (baseDir.isEmpty())
-        baseDir = QDir::tempPath();
-
-    const auto cacheDir = QDir(baseDir).filePath(QStringLiteral("matrix-runtime-media"));
-    QDir().mkpath(cacheDir);
-    return QDir(cacheDir).filePath(fileName);
 }
 
 bool

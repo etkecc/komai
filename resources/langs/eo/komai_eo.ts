@@ -9873,7 +9873,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+147"/>
         <source>Save attachment</source>
         <translation>Konservi aldonaĵon</translation>
     </message>
@@ -9884,8 +9884,8 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>Malsukcesis kopii alligaĵon: %1</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+21"/>
+        <location line="-111"/>
+        <location line="+20"/>
         <location line="+61"/>
         <location line="+31"/>
         <source>download failed</source>
@@ -9902,9 +9902,9 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
         <translation>Malsukcesis elŝuti aldonaĵon '%1': neniu aktiva Matrix-sesio</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <location line="+21"/>
-        <location line="+262"/>
+        <location line="-248"/>
+        <location line="+20"/>
+        <location line="+265"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Malsukcesis elŝuti aldonaĵon '%1': %2</translation>
     </message>

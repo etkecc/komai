@@ -9870,7 +9870,7 @@ Det ser tilltalande ut och är otroligt snabbt! 🚀</translation>
 (%1)</translation>
     </message>
     <message>
-        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+145"/>
+        <location filename="../../../src/timeline/view/TimelineViewManagerMatrixTimelineAttachments.cpp" line="+147"/>
         <source>Save attachment</source>
         <translation>Spara bilaga</translation>
     </message>
@@ -9881,8 +9881,8 @@ Det ser tilltalande ut och är otroligt snabbt! 🚀</translation>
         <translation>Kunde inte kopiera bilagan: %1</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+21"/>
+        <location line="-111"/>
+        <location line="+20"/>
         <location line="+61"/>
         <location line="+31"/>
         <source>download failed</source>
@@ -9899,9 +9899,9 @@ Det ser tilltalande ut och är otroligt snabbt! 🚀</translation>
         <translation>Kunde inte hämta bilaga '%1': ingen aktiv Matrix-session</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <location line="+21"/>
-        <location line="+262"/>
+        <location line="-248"/>
+        <location line="+20"/>
+        <location line="+265"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Kunde inte hämta bilaga '%1': %2</translation>
     </message>

@@ -65,6 +65,11 @@ MXC and room IDs.
 - `Komai::localCacheInfo()` is the QML-facing summary used by the Settings UI.
 - `profile_manager::deleteProfile(...)` removes the config, data, and cache roots
   for the target profile recursively.
+- `profile_manager::removeSessionCaches(...)` removes the profile's `media/`,
+  `notifications/` and `http/` cache folders. It runs on logout
+  (`ChatPage::deleteConfigs()`, next to the matrix-sdk roots), when a profile
+  starts without a session, and after a sign-in or registration persists a new
+  session, before the runtime starts.
 
 ## Main Call Sites
 

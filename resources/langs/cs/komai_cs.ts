@@ -733,7 +733,7 @@
 <context>
     <name>ChatPage</name>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>Nelze pozvat uživatele, dokud není relace Matrix připravena.</translation>
     </message>
@@ -3458,7 +3458,7 @@ Volitelně můžeš uvést důvod, proč by ostatní měli tvoje zaklepání př
         <translation>Nepodařilo se otevřít přihlašovací stránku SSO.</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>Přihlášení selhalo: server vrátil neúplná data relace.</translation>
     </message>
@@ -3490,17 +3490,17 @@ Volitelně můžeš uvést důvod, proč by ostatní měli tvoje zaklepání př
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>Spouštění Komai</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>Kontrola profilu…</translation>
     </message>
@@ -3511,7 +3511,7 @@ Volitelně můžeš uvést důvod, proč by ostatní měli tvoje zaklepání př
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>Obnovování relace…</translation>
@@ -5697,7 +5697,7 @@ Spusťte '%1 &lt;group&gt; --help' pro podrobnosti o podpříkazu.</translation>
         <translation>Název zařízení</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>Účet byl vytvořen, ale automatické přihlášení selhalo: %1
@@ -9918,7 +9918,7 @@ Zdá se to příjemné pro oko a šíleně rychlé! 🚀</translation>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Nepodařilo se načíst přílohu '%1': %2</translation>
     </message>

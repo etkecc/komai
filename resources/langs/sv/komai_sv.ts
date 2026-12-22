@@ -800,7 +800,7 @@ Du kan valfritt ange en anledning för att andra ska acceptera din knackning:</t
         <translation>Hävde bannlysningen av användare: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>Det går inte att bjuda in användare förrän Matrix-sessionen är redo.</translation>
     </message>
@@ -3453,7 +3453,7 @@ Om problemet kvarstår kan du logga ut och logga in igen, men detta raderar din 
         <translation>Enhetsnamn</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>Inloggningen misslyckades: servern returnerade ofullständig sessionsdata.</translation>
     </message>
@@ -3485,17 +3485,17 @@ Om problemet kvarstår kan du logga ut och logga in igen, men detta raderar din 
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>Startar Komai</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>Kontrollerar din profil...</translation>
     </message>
@@ -3506,7 +3506,7 @@ Om problemet kvarstår kan du logga ut och logga in igen, men detta raderar din 
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>Återställer din session...</translation>
@@ -5689,7 +5689,7 @@ Kör '%1 &lt;grupp&gt; --help' för detaljer om underkommandon.</translation>
         <translation>Enhetsnamn</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>Konto skapat, men automatisk inloggning misslyckades: %1
@@ -9901,7 +9901,7 @@ Det ser tilltalande ut och är otroligt snabbt! 🚀</translation>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Kunde inte hämta bilaga '%1': %2</translation>
     </message>

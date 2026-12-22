@@ -800,7 +800,7 @@ Se quiser, informe um motivo para ajudar quem for avaliar sua solicitação:</tr
         <translation>Usuário desbanido: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>Não é possível convidar usuários até que a sessão Matrix esteja pronta.</translation>
     </message>
@@ -3453,7 +3453,7 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
         <translation>Falha ao abrir a página de login SSO.</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>Falha no login: o servidor retornou dados de sessão incompletos.</translation>
     </message>
@@ -3485,17 +3485,17 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>Iniciando Komai</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>Verificando seu perfil…</translation>
     </message>
@@ -3506,7 +3506,7 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>Restaurando sua sessão…</translation>
@@ -5689,7 +5689,7 @@ Execute '%1 &lt;grupo&gt; --help' para detalhes dos subcomandos.</translation>
         <translation>Nome do dispositivo</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>Conta criada, mas o login automático falhou: %1
@@ -9901,7 +9901,7 @@ Parece agradável aos olhos e incrivelmente rápido! 🚀</translation>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Falha ao buscar anexo '%1': %2</translation>
     </message>

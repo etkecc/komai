@@ -755,7 +755,10 @@ TimelineViewManager::fetchActiveMatrixTimelineMediaToFile(const QString &itemId,
 
         QMetaObject::invokeMethod(
           this,
-          [this, ok, outputPath, userVisibleName, openAfterSave, error]() {
+          [this, handleId, ok, outputPath, userVisibleName, openAfterSave, error]() {
+              // Signed out meanwhile: the media belongs to the previous session.
+              if (currentMatrixBackendHandleId() != handleId)
+                  return;
               auto *mainWindow = MainWindow::instance();
               if (!ok) {
                   komai::logging::ui()->warn(

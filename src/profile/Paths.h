@@ -152,6 +152,8 @@ mediaThumbnailFileForMxc(QStringView profileId,
                          QStringView roomId = {});
 
 QString
+notificationsDirectory(QStringView profileId);
+QString
 roomNotificationAvatarFile(QStringView profileId, QStringView roomId);
 
 QString

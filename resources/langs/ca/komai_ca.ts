@@ -732,7 +732,7 @@
 <context>
     <name>ChatPage</name>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>No es poden convidar usuaris fins que la sessió de Matrix estigui llesta.</translation>
     </message>
@@ -3453,7 +3453,7 @@ Pots indicar opcionalment un motiu perquè els altres acceptin la teva trucada:<
         <translation>No s'ha pogut obrir la pàgina d'inici de sessió SSO.</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>L'inici de sessió ha fallat: el servidor ha retornat dades de sessió incompletes.</translation>
     </message>
@@ -3485,17 +3485,17 @@ Pots indicar opcionalment un motiu perquè els altres acceptin la teva trucada:<
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>S'està iniciant Komai</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>S'està comprovant el perfil…</translation>
     </message>
@@ -3506,7 +3506,7 @@ Pots indicar opcionalment un motiu perquè els altres acceptin la teva trucada:<
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>S'està restaurant la sessió…</translation>
@@ -5689,7 +5689,7 @@ Executa '%1 &lt;grup&gt; --help' per als detalls del subordre.</translation>
         <translation>Nom del dispositiu</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>S'ha creat el compte, però l'inici de sessió automàtic ha fallat: %1
@@ -9901,7 +9901,7 @@ Sembla molt agradable a la vista i increïblement ràpida! 🚀</translation>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>No s'ha pogut obtenir l'adjunt '%1': %2</translation>
     </message>

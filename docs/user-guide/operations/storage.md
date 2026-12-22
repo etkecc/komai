@@ -75,6 +75,9 @@ If you need to reset local Matrix state for a profile:
 
 The media cache is separate and can be purged from the Settings UI while Komai is running.
 
+Signing out removes the profile's Matrix SDK store and cache, and its media cache (`media/`, `notifications/`), which holds decrypted media from encrypted rooms.
+Komai removes the media cache again when a signed-out profile starts and when you sign in, which catches downloads that finished after the sign-out.
+
 ## Secrets & Providers
 
 - 🔐 `secrets.provider=secret_service` (default): secrets are in the OS secret backend via QtKeychain.

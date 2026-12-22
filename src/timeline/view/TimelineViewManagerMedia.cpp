@@ -220,22 +220,31 @@ TimelineViewManager::openMedia(QString mxcUrl)
     }
 
     // Download to cache, then open the local file.
-    const auto id = QString(mxcUrl).remove(QStringLiteral("mxc://"));
+    const auto id       = QString(mxcUrl).remove(QStringLiteral("mxc://"));
+    auto *mainWindow    = MainWindow::instance();
+    const auto handleId = mainWindow ? mainWindow->matrixBackendHandleId() : 0;
     MxcImageProvider::download(
       id,
       QSize{},
-      [mxcUrl](QString, QSize, QImage, QString filePath) {
-          if (filePath.isEmpty()) {
-              komai::logging::ui()->warn("Failed to resolve local file path for media '{}'",
-                                         mxcUrl.toStdString());
-              return;
-          }
+      [mxcUrl, handleId](QString, QSize, QImage, QString filePath) {
+          // The callback may run on a worker thread.
+          QMetaObject::invokeMethod(qApp, [mxcUrl, handleId, filePath] {
+              // Signed out meanwhile: the media belongs to the previous session.
+              auto *mainWindow = MainWindow::instance();
+              if (!mainWindow || mainWindow->matrixBackendHandleId() != handleId)
+                  return;
+              if (filePath.isEmpty()) {
+                  komai::logging::ui()->warn("Failed to resolve local file path for media '{}'",
+                                             mxcUrl.toStdString());
+                  return;
+              }
 
-          const auto opened = QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
-          if (!opened) {
-              komai::logging::ui()->warn("Failed to open media '{}' in external app",
-                                         filePath.toStdString());
-          }
+              const auto opened = QDesktopServices::openUrl(QUrl::fromLocalFile(filePath));
+              if (!opened) {
+                  komai::logging::ui()->warn("Failed to open media '{}' in external app",
+                                             filePath.toStdString());
+              }
+          });
       },
       false,
       0);

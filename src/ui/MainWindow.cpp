@@ -11,6 +11,7 @@
 #include "logging/Logging.h"
 #include "matrix/backend/MatrixBackendRuntimeService.h"
 #include "profile/ProfileId.h"
+#include "profile/ProfileManager.h"
 #include "providers/BlurhashProvider.h"
 #include "providers/ColorImageProvider.h"
 #include "providers/MxcImageProvider.h"
@@ -273,6 +274,11 @@ MainWindow::MainWindow(QWindow *parent, bool showProfileSwitcherOnStartup)
             return;
         }
 
+        // Also catches media an older version left behind at logout. Only
+        // without a session identity: a locked keyring also leaves no active
+        // session, but the user is still signed in.
+        if (!userSettings_->hasPersistedSessionIdentity())
+            profile_manager::removeSessionCaches(userSettings_->profile());
         setStartupStatus(tr("Welcome to Komai"), tr("Preparing sign-in..."));
         emit switchToWelcomePage();
     });

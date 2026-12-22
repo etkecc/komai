@@ -6,6 +6,7 @@
 #include "LoginPage.h"
 
 #include "logging/Logging.h"
+#include "profile/ProfileManager.h"
 #include "settings/ui/facade/UserSettingsPage.h"
 #include "timeline/StateEventText.h"
 #include "ui/MainWindow.h"
@@ -48,6 +49,9 @@ LoginPage::LoginPage(QObject *parent)
             res.deviceId.toStdString(),
             res.homeserverUrl.toStdString());
 
+          // Downloads of the previous session may have finished after its
+          // logout cleanup.
+          profile_manager::removeSessionCaches(UserSettings::instance()->profile());
           auto *mainWindow = MainWindow::instance();
           mainWindow->showStartupRestorePage();
           QMetaObject::invokeMethod(

@@ -268,26 +268,31 @@ MxcAnimatedImage::startDownload()
         }
     }
 
-    auto deliver = [eventId = eventId_, self, generation, processData = std::move(processData)](
-                     const std::optional<QByteArray> &bytes, const QString &error) {
-        if (!bytes.has_value()) {
-            komai::logging::net()->warn(
-              "Failed to retrieve active timeline animated media '{}': {}",
-              eventId.toStdString(),
-              error.toStdString());
-            return;
-        }
+    auto deliver =
+      [eventId = eventId_, self, generation, handleId, processData = std::move(processData)](
+        const std::optional<QByteArray> &bytes, const QString &error) {
+          if (!bytes.has_value()) {
+              komai::logging::net()->warn(
+                "Failed to retrieve active timeline animated media '{}': {}",
+                eventId.toStdString(),
+                error.toStdString());
+              return;
+          }
 
-        // Runs on a worker thread: hand over through the application object and
-        // check the item there, on the GUI thread, where it can't be destroyed
-        // concurrently.
-        QMetaObject::invokeMethod(qApp, [self, generation, processData, data = *bytes]() mutable {
-            if (!self || self->loadGeneration_ != generation)
-                return;
+          // Runs on a worker thread: hand over through the application object and
+          // check the item there, on the GUI thread, where it can't be destroyed
+          // concurrently.
+          QMetaObject::invokeMethod(
+            qApp, [self, generation, handleId, processData, data = *bytes]() mutable {
+                // Signed out meanwhile: don't write the previous session's media
+                // into the cache that logout just removed.
+                if (!self || self->loadGeneration_ != generation ||
+                    currentMatrixRuntimeHandleId() != handleId)
+                    return;
 
-            processData(std::move(data));
-        });
-    };
+                processData(std::move(data));
+            });
+      };
 
     // The media overlay's still image may already be fetching the same full file.
     const auto sourceKey = descriptor->sourceKey;

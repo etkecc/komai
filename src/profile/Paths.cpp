@@ -469,10 +469,16 @@ mediaThumbnailFileForMxc(QStringView profileId,
 }
 
 QString
+notificationsDirectory(QStringView profileId)
+{
+    return profileDirectory(profileId) + QStringLiteral("/notifications");
+}
+
+QString
 roomNotificationAvatarFile(QStringView profileId, QStringView roomId)
 {
-    return QStringLiteral("%1/notifications/room-avatar-%2.png")
-      .arg(profileDirectory(profileId), encodedIdComponent(roomId));
+    return QStringLiteral("%1/room-avatar-%2.png")
+      .arg(notificationsDirectory(profileId), encodedIdComponent(roomId));
 }
 
 QString

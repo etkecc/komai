@@ -319,4 +319,25 @@ deleteProfile(QStringView profileId,
     return true;
 }
 
+void
+removeSessionCaches(QStringView profileId)
+{
+    const QStringList directories{
+      app_paths::cache::mediaRoot(profileId),
+      app_paths::cache::notificationsDirectory(profileId),
+      app_paths::cache::httpCacheDirectory(profileId),
+    };
+    for (const auto &directory : directories) {
+        // This runs without the user asking. Don't empty a folder someone
+        // redirected the cache to, which may hold other files.
+        const QFileInfo info(directory);
+        if (info.isSymLink() || info.isJunction()) {
+            komai::logging::ui()->warn("Not removing '{}': it is a link", directory.toStdString());
+            continue;
+        }
+        if (!removeDirectoryRecursively(directory))
+            komai::logging::ui()->warn("Could not remove all of '{}'", directory.toStdString());
+    }
+}
+
 } // namespace profile_manager

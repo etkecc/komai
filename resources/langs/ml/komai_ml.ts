@@ -805,7 +805,7 @@ You may optionally provide a reason for others to accept your knock:</source>
         <translation>ഉപയോക്താവ് ban-ൽ നിന്ന് നീക്കം ചെയ്തു: %1</translation>
     </message>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>Matrix സെഷൻ തയ്യാറാകുന്നതുവരെ ഉപയോക്താക്കളെ ക്ഷണിക്കാൻ കഴിയില്ല.</translation>
     </message>
@@ -3453,7 +3453,7 @@ If the problem persists, you can log out and sign in again, but this will delete
         <translation>ഉപകരണത്തിന്റെ പേര്</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>ലോഗിൻ പരാജയപ്പെട്ടു: സെർവർ അപൂർണ്ണമായ സെഷൻ ഡാറ്റ തിരികെ നൽകി.</translation>
     </message>
@@ -3485,17 +3485,17 @@ If the problem persists, you can log out and sign in again, but this will delete
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>Komai ആരംഭിക്കുന്നു</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>നിങ്ങളുടെ പ്രൊഫൈൽ പരിശോധിക്കുന്നു...</translation>
     </message>
@@ -3506,7 +3506,7 @@ If the problem persists, you can log out and sign in again, but this will delete
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>നിങ്ങളുടെ സെഷൻ പുനഃസ്ഥാപിക്കുന്നു...</translation>
@@ -5689,7 +5689,7 @@ Run '%1 &lt;group&gt; --help' for subcommand details.</source>
         <translation>ഉപകരണത്തിന്റെ പേര്</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>അക്കൗണ്ട് സൃഷ്ടിച്ചു, എന്നാൽ ഓട്ടോമാറ്റിക് സൈൻ ഇൻ പരാജയപ്പെട്ടു: %1
@@ -9901,7 +9901,7 @@ It seems pleasing to the eye and insanely fast! 🚀</source>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>അറ്റാച്ч്മെന്റ് '%1' ലഭ്യമാക്കുന്നതിൽ പരാജയപ്പെട്ടു: %2</translation>
     </message>

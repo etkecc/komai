@@ -7,6 +7,7 @@
 #include "logging/Logging.h"
 #include "matrix/backend/MatrixAuthService.h"
 #include "matrix/backend/MatrixRegistrationService.h"
+#include "profile/ProfileManager.h"
 #include "settings/ui/facade/UserSettingsPage.h"
 #include "timeline/StateEventText.h"
 #include "ui/MainWindow.h"
@@ -408,6 +409,9 @@ RegisterPage::performPostRegistrationLogin(const QString &userId,
               result->deviceId.toStdString(),
               result->homeserverUrl.toStdString());
 
+            // Downloads of the previous session may have finished after its
+            // logout cleanup.
+            profile_manager::removeSessionCaches(UserSettings::instance()->profile());
             auto *mainWindow = MainWindow::instance();
             mainWindow->showStartupRestorePage();
             QMetaObject::invokeMethod(

@@ -732,7 +732,7 @@
 <context>
     <name>ChatPage</name>
     <message>
-        <location filename="../../../src/chat/ChatPageCore.cpp" line="+108"/>
+        <location filename="../../../src/chat/ChatPageCore.cpp" line="+109"/>
         <source>Cannot invite users until the Matrix session is ready.</source>
         <translation>Impossible d'inviter des utilisateurs avant que la session Matrix soit prête.</translation>
     </message>
@@ -3453,7 +3453,7 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
         <translation>Nom de l'appareil</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/LoginPage.cpp" line="+41"/>
+        <location filename="../../../src/auth/LoginPage.cpp" line="+42"/>
         <source>Login failed: server returned incomplete session data.</source>
         <translation>Échec de la connexion : le serveur a renvoyé des données de session incomplètes.</translation>
     </message>
@@ -3485,17 +3485,17 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../../src/ui/MainWindow.cpp" line="+171"/>
+        <location filename="../../../src/ui/MainWindow.cpp" line="+172"/>
         <location line="+78"/>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <location line="+90"/>
         <source>Starting Komai</source>
         <translation>Démarrage de Komai</translation>
     </message>
     <message>
-        <location line="-474"/>
+        <location line="-479"/>
         <source>Checking your profile...</source>
         <translation>Vérification de votre profil…</translation>
     </message>
@@ -3506,7 +3506,7 @@ Eventuellement, vous pouvez fournir une explication de votre demande aux autres 
     </message>
     <message>
         <location line="+21"/>
-        <location line="+223"/>
+        <location line="+228"/>
         <location line="+63"/>
         <source>Restoring your session...</source>
         <translation>Restauration de votre session…</translation>
@@ -5689,7 +5689,7 @@ Exécutez '%1 &lt;group&gt; --help' pour les détails des sous-commandes.</trans
         <translation>Nom de l'appareil</translation>
     </message>
     <message>
-        <location filename="../../../src/auth/RegisterPage.cpp" line="+383"/>
+        <location filename="../../../src/auth/RegisterPage.cpp" line="+384"/>
         <source>Account created, but automatic sign-in failed: %1
 Please go back and sign in manually.</source>
         <translation>Compte créé, mais la connexion automatique a échoué : %1
@@ -9901,7 +9901,7 @@ C'est agréable à l'œil et incroyablement rapide ! 🚀</translation>
     <message>
         <location line="-248"/>
         <location line="+20"/>
-        <location line="+265"/>
+        <location line="+268"/>
         <source>Failed to fetch attachment '%1': %2</source>
         <translation>Échec de la récupération de la pièce jointe '%1' : %2</translation>
     </message>

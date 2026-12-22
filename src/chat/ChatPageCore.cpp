@@ -36,6 +36,7 @@
 #include "voip/ElementCallController.h"
 
 #include "notifications/Manager.h"
+#include "profile/ProfileManager.h"
 
 #include "timeline/Permissions.h"
 #include "timeline/PresenceEmitter.h"
@@ -541,6 +542,8 @@ ChatPage::deleteConfigs()
         QDir(matrixPaths.matrixDataRoot).removeRecursively();
     if (!matrixPaths.matrixCacheRoot.isEmpty())
         QDir(matrixPaths.matrixCacheRoot).removeRecursively();
+    // On the GUI thread, so it is done before another sign-in can start.
+    profile_manager::removeSessionCaches(profileId);
 }
 
 void

@@ -62,4 +62,10 @@ deleteProfile(QStringView profileId,
               QString *errorOut          = nullptr,
               bool protectCurrentProfile = true);
 
+//! Removes the profile's cached media and notification images, which belong to
+//! the account that was signed in: decrypted media from encrypted rooms among
+//! them. Best effort: what can't be removed is logged.
+void
+removeSessionCaches(QStringView profileId);
+
 } // namespace profile_manager

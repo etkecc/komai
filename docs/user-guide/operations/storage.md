@@ -23,6 +23,8 @@ Quick jumps:
 
 `<profile-id>` is the `-p` [Application Profile](../features/application-profiles.md) name/identifier.
 
+On Linux and macOS, Komai sets each profile's data and cache folders to mode `0700`, readable by your user only, when it opens the account's local storage. The media cache holds decrypted media from encrypted rooms. If the mode can't be set, Komai logs a warning and continues.
+
 Komai currently stores persistent Matrix state through the Rust
 `matrix-sdk` SQLite-backed store.
 

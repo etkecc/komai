@@ -124,10 +124,35 @@ struct StoredSession {
     session: AuthSession,
 }
 
+/// Creates the profile's data or cache root readable by its owner only, and
+/// tightens an existing one. Komai's media cache keeps decrypted media, which
+/// the folder's mode protects whatever mode each writer gives its files.
+fn ensure_private_profile_root(path: &str) {
+    #[cfg(unix)]
+    let result = {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(path)
+            .and_then(|()| std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)))
+    };
+    #[cfg(not(unix))]
+    let result = std::fs::create_dir_all(path);
+
+    if let Err(error) = result {
+        tracing::warn!(path, %error, "Failed to make the profile directory private");
+    }
+}
+
 pub async fn build_client(
     config: &MatrixSdkBuildConfig<'_>,
     paths: &DerivedMatrixSdkPaths,
 ) -> Result<Client, ClientBuildError> {
+    // Before the SDK, the media cache or Element Call create anything inside.
+    ensure_private_profile_root(&paths.profile_data_root);
+    ensure_private_profile_root(&paths.profile_cache_root);
+
     let mut builder = Client::builder()
         .homeserver_url(config.homeserver_url)
         .handle_refresh_tokens()

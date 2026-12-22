@@ -178,3 +178,8 @@ These environments have network access during build, so `cargo` fetches crates n
 4. Add the wrapper `.cpp` to `SRC_FILES` in `CMakeLists.txt`
 5. Regenerate `cargo-sources.json` for Flatpak: `just flatpak-cargo-sources`
 6. Update this document if the pattern changes
+
+## Pitfalls
+
+- Never call `sync_once()` or any v2 `/sync` API. It stores a v2 `next_batch` token in the crypto store, and sliding sync then fails with `M_INVALID_PARAM` until the crypto store is recreated.
+- Do not call `Room::forget()` right after `Room::leave()` on a joined room. Sliding sync still lists the room as joined, and it comes back as a zombie. Wait for `RoomState::Left` first (seen on matrix-sdk 0.17).

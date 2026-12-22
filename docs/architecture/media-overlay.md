@@ -110,7 +110,7 @@ Any consumer ──HTTP GET──> localhost:PORT/m/{per-media-token}.ext
 
 **Upstream streaming**: Uses `reqwest` (already a dependency for matrix-sdk) for the upstream HTTPS fetch. The response body is streamed chunk-by-chunk via `bytes_stream()` and forwarded through hyper's `StreamBody` — the proxy never buffers the full file in memory.
 
-**Range requests**: The proxy forwards the client's `Range` header to upstream as-is. If the server returns **206** (partial content), the proxy forwards the partial response — enabling seeking. If the server returns **200** despite the Range header (no Range support), the proxy forwards the full response and lets QMediaPlayer cope. On streaming errors, `MxcMediaProxy` automatically falls back to the full-download buffer path.
+**Range requests**: The proxy forwards the client's `Range` header to upstream as-is. If the server returns **206** (partial content), the proxy forwards the partial response — enabling seeking. If the server answers a Range request with a plain **200** (Synapse does), the proxy streams only `audio/*` through. For anything else it returns 502 at once, and `MxcMediaProxy` plays from the full download. Video needs seeking: moov-at-end MP4, WebM indexes and the overlay's looping all fail on a forward-only stream. On streaming errors, `MxcMediaProxy` automatically falls back to the full-download buffer path.
 
 **QMediaPlayer fallback**: When streaming fails (error while `streaming_` is true), `MxcMediaProxy` automatically falls back to the runtime-backed full-download path, then plays from a local `QBuffer`. This is the same path used for encrypted media. The fallback is attempted only once per playback session (`streamingFallbackAttempted_` flag) to avoid retry loops.
 

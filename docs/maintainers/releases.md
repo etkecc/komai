@@ -68,6 +68,8 @@ Two pre-commit hooks gate this commit:
 
 They run automatically if you have the git hook installed (`just prek-install-git-pre-commit-hook`); otherwise run them on demand with `just prek-run-on-all`. Both also run in CI, so a skipped local hook still blocks publish.
 
+If publishing fails after the release commit is pushed, land the fixes as new commits and cut the next `.N` release. Never force-push `main`.
+
 ### 5. Watch the publish run
 
 Pushing the tag triggers `ci.yml` again on the tag ref. Once that goes green, [`publish.yml`](https://github.com/etkecc/komai/actions/workflows/publish.yml) fires automatically. Each Linux format is built for both amd64 (on the self-hosted k150 runner) and arm64 (on a free GitHub-hosted `ubuntu-26.04-arm` runner), alongside a Windows x64 ZIP and a macOS arm64 DMG on GitHub-hosted runners; a final `release` job then gathers everything:
@@ -79,6 +81,8 @@ Pushing the tag triggers `ci.yml` again on the tag ref. Once that goes green, [`
 - `release` (GitHub-hosted `ubuntu-26.04`) — creates the GH Release, attaches all artefacts, uses the matching CHANGELOG section as the release body.
 
 The build jobs run in parallel across their runners, so wall time is set by the slowest single job (a cold packaging build); the release-creation step itself is ~3.5 min.
+
+The tag push starts two `ci.yml` runs, one for `main` and one for the tag. Every `publish.yml` run reports `headBranch: main`, and the one triggered by the `main` run is skipped by design. Watch the non-skipped publish run by its id. Infrastructure failures need `gh run rerun <id> --failed`, not a new tag.
 
 ### 6. Verify
 
@@ -132,6 +136,8 @@ If the bad GH Release is publicly visible, delete it first so users don't pick u
 [`packaging-check.yml`](../../.github/workflows/packaging-check.yml) is a `workflow_dispatch`-only workflow that builds any one of the three formats from a chosen branch — useful for testing packaging-recipe changes before tagging. It uses the same recipes as `publish.yml`, so a green check there is a strong signal that publish will succeed.
 
 Locally, the equivalent recipes are `just flatpak-build`, `just appimage-build-docker`, and `just snap-build-docker` (each has a `*-native` variant too — see the [packaging guides](packaging/README.md)). Flatpak and Snap additionally expose `-install` / `-run` recipes for end-to-end smoke testing; for AppImage, just execute the produced `.AppImage` directly.
+
+GitHub rolls out macOS runner images gradually. Before trusting a green macOS check as proof of a fix, compare the `Image:` version at the top of the passing and failing job logs.
 
 
 ## Out of scope (manual)

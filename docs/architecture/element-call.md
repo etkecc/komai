@@ -586,6 +586,13 @@ recorded here with the reasoning, since most are not obvious from the code alone
   briefly paint past its slot onto the timeline beneath it. A scene-graph `clip: true`
   on the webview's slot cuts the overflow and resolves it.
 
+## Diagnosing calls that do not connect
+
+- `OPEN_ID_ERROR` usually means Element Call got no JWT from `<livekit_service_url>/sfu/get`, not an OpenID problem. Grep the bundle in `var/element-call/<ver>/dist/assets/` for the throw site.
+- Chromium reports any response without `Access-Control-Allow-Origin` as a CORS error, 404s included. Check the status with curl first.
+- Traefik gives an unhealthy container no router, so its requests get 404 and nothing is logged at INFO. Compare `health=` across the `traefik.enable=true` containers.
+- Komai logs the MSC4515 handshake at INFO: `Advertised MSC4515...`, then `Element Call asked for the MatrixRTC transports`, then the answer. `Advertised` without `asked for` means Element Call never joined. It discovers transports only on join, never in the lobby.
+
 ## Related
 
 - [Legacy calls user guide](../user-guide/features/legacy-calls.md) -- the parallel legacy 1:1 stack

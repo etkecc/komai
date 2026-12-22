@@ -313,6 +313,12 @@ This keeps fallback and secure-backend key identity consistent.
 - Matrix secret names are stored under `matrix` scope.
 - In file mode, these values are stored in `secrets.yml` under the `secrets` map.
 
+## Adding or removing a persisted setting
+
+- Wire a new config setting into both `SettingsSerializerConfigLoad.cpp` and `SettingsSerializerConfigSave.cpp`. A missing save entry writes the default on every save, and no test catches it. Toggle the setting, restart, and check that it survived.
+- New `Q_PROPERTY`, `Q_INVOKABLE` or signal members in `UserSettingsModel.h` need stubs in `tests/UserSettingsModelStartupStub.cpp`, or the integration test fails to link.
+- Adding or removing a persisted setting also changes `expectedPersistedDefinitionCount` in `tests/SettingsStoreTest.cpp` and the key list in `tests/SettingsIntegrationTest.cpp`, and needs `just translations-update`.
+
 ## Notes
 
 - Canonical references are:

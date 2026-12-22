@@ -12,7 +12,7 @@ Each bullet starts with a category icon and one-word kind label:
 | Prefix | Meaning |
 |---|---|
 | `✨ Feature:` | A capability the user didn't have before. |
-| `🐛 Fix:` | Behaviour that was broken or wrong, and is now correct. |
+| `🐛 Fix:` | Behavior that was broken or wrong, and is now correct. |
 | `🔧 Build:` | Build system, dependencies, CI, dev tooling. Visible to packagers and contributors, not to end users. |
 | `📦 Flatpak:` / `📦 AUR:` / `📦 Snap:` / `📦 Windows:` | Per-format packaging changes (filenames, manifests, install paths, runtime extensions). Use the format name, not a generic "Packaging". |
 | `🔒 Security:` | Security advisories, CVE-shaped fixes, dependency bumps that close a vulnerability. |
@@ -69,13 +69,15 @@ Rationale: docs move (renames, splits, graduations from `research/`), and a perm
 
 Use the SHA of `HEAD` at the time the release commit is being prepared. (The release commit itself isn't created yet when you draft the changelog, so HEAD is the latest content commit.)
 
+GitHub builds heading anchors by lowercasing, dropping emoji and backticks, and turning each space into a hyphen without collapsing runs: ``## 🚀 `--start-in-tray` CLI flag`` becomes `#---start-in-tray-cli-flag`. If unsure, link the file without an anchor.
+
 
 ## Bullet granularity
 
 - One commit can be one bullet, or a group of related commits can be one bullet — the unit is the **user-facing story**, not the patch boundary.
 - If a feature shipped across 4 commits but tells one story ("Mark as unread, surfaced in two places, with sync"), it's one bullet listing all four hashes at the end.
 - If two commits are independently interesting (a new feature **and** a fix to an old toggle that started gating it), they're two bullets — even if the commits touched the same area.
-- Long bullets (more than ~3 sentences) are a smell. Split, or trim the technical justification.
+- Keep each bullet to one sentence about the user-visible change. Detail goes in the commit message.
 
 
 ## Headline paragraph for marquee releases

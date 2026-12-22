@@ -64,6 +64,16 @@ Rule: every new runtime-loaded dialog/component URL must be added to `ComponentC
 - Use relative imports only when there is no stable module/type option.
 - Keep import changes mechanical and behavior-preserving; avoid mixing structural moves with functional changes.
 
+## Pitfalls
+
+- A message delegate loaded by `EventDelegateChooser` needs an `Item` root with `height: implicitHeight`. The chooser sets only the width (except for fixed aspect ratios), so a `ColumnLayout` root collapses to zero height. Follow `ImageMessage.qml`.
+- A `MouseArea` in a `ListView` or `Flickable` delegate that tracks a held-button drag needs `preventStealing: true`. Without it the Flickable cancels the gesture.
+- Never call a blocking `QFileDialog::get*` static from a QML dialog handler. Komai dialogs destroy themselves about a second after closing, and Qt aborts while the handler is still on the stack. Use a non-blocking `QFileDialog` with `WA_DeleteOnClose` and continue from `fileSelected`.
+- qmllint rejects `Connections { target: <id of a C++-backed type> }`. When the object is in the same file, put the handler inside the object.
+- On Wayland, when dialog A opens dialog B, keep A open and close it on `B.closed`. Closing A first breaks B's popups and clicks.
+- `QPainter::resetTransform()` keeps the device-pixel-ratio scale. To paint in device pixels, set the image's ratio to 1.0 while painting. Test rendering changes at `QT_SCALE_FACTOR=1.5`, since offscreen runs report a ratio of 1.0.
+- A new `src/` subdirectory with `QML_ELEMENT` or `QML_SINGLETON` classes also goes into `target_include_directories(komai PRIVATE ...)` in `CMakeLists.txt`. The generated type registrations include headers by bare file name, and a missing directory shows up as confusing template errors.
+
 ## Refactoring Status
 
 - Root-level QML files have been moved into domain folders (no `resources/qml/*.qml` files remain).

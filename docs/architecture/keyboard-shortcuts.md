@@ -76,6 +76,10 @@ Use raw key handling when:
 - the action is a sequence such as `gg`
 - the action is not a simple one-shot command
 
+A `Shortcut` with the default window context fires before the focused item's `Keys.onPressed`, whatever has focus.
+To let a focused item handle a key such as Escape, disable the other `Shortcut` in that state.
+Grabbing focus does not help.
+
 ## Sidebar List Focus Mode
 
 The communities sidebar and room list now use the same focused-list model:

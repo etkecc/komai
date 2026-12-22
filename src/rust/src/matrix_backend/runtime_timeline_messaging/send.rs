@@ -156,6 +156,10 @@ pub(super) fn formatted_html_from_markdown(body: &str, use_markdown_formatting: 
 /// parse as raw HTML). Returns `None` when the input contains no markdown
 /// formatting, matching ruma (and Element, which sends no `formatted_body`
 /// for raw-HTML-only input).
+///
+/// When `ruma-events` is bumped, diff its private `parse_markdown`
+/// (`src/room/message.rs`) against this copy and port the changes. Keep
+/// `pulldown-cmark` in `Cargo.toml` at ruma's version and features.
 fn markdown_to_html_treating_raw_html_as_text(text: &str) -> Option<String> {
     use pulldown_cmark::{CowStr, Event, Options, Parser, Tag, TagEnd};
 

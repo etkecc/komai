@@ -55,6 +55,13 @@ To cut a release, follow [docs/maintainers/releases.md](docs/maintainers/release
 **Do NOT invoke the `release-manual-*` recipes** (`release-manual-validate`, `release-manual-build`, `release-manual-publish`, `release-manual-all`) unless the user explicitly asks for a local publish. They reproduce `publish.yml`'s pipeline sequentially on one machine, take ~1h to complete, and exist only as a fallback for when CI is unavailable.
 
 
+## Conventions
+
+- Use American spelling (behavior, color, honored, notarized) in user-facing text, docs and comments.
+- Issue trailers in commit messages use the full URL: `Fixes https://github.com/etkecc/komai/issues/N` when the commit resolves the issue, `Related to <URL>` when it only touches it.
+- Homepage links go to `https://komai.chat`. In the app add `?utm_source=komai&utm_medium=app&utm_campaign=<surface>` (`utm_medium=appstream` in AppStream). Source, issue and docs links stay on GitHub. Write `&amp;` in XML and QML rich-text hrefs, and a plain `&` in URLs passed to `Qt.openUrlExternally()`.
+
+
 ## Key Source Locations
 
 ### Settings
@@ -117,6 +124,11 @@ Access via `Komai.theme.*`:
 - [docs/architecture/README.md](docs/architecture/README.md) -- Technical docs index (start here, then open only task-relevant pages)
 - [docs/user-guide/differences-from-nheko.md](docs/user-guide/differences-from-nheko.md) -- What makes Komai different
 - [docs/maintainers/live-verification.md](docs/maintainers/live-verification.md) -- Driving a real running Komai from a shell (headless launch, CLI/IPC, seeded test homeserver) to verify changes end-to-end
+- Inline cross-links put the emoji inside the link text, as in [📋 room list](docs/user-guide/features/room-list.md). Only index READMEs put it before the link.
+- Describe message actions through the Message actions button next to each message. Hover is a non-default policy, and right-click menus are not the main path.
+- Settings in `docs/user-guide/settings/examples/profile/config.yml` get at most one `# Supported values: a | b` comment line.
+- To shrink a WebP or JPEG, write the re-encoded copy next to the original and keep the smaller one. Lossy re-encoding often grows the file.
+- Before writing QML, read the pitfalls in [QML/UI Structure](docs/architecture/qml-ui.md#pitfalls).
 
 ## Translatable Strings Checklist
 

@@ -45,6 +45,8 @@ These are the roles that matter most in the current QML, based on common usage:
 
 Because Komai uses `brightText` and `highlightedText` for ordinary UI labels and secondary text, these are not "decorative" pairs. They need normal-text readability.
 
+Use `palette.link` for links in body text (settings help, timeline, footers). `palette.highlight` is the brand accent for hero surfaces such as the Welcome heading. The contrast hook does not check it against body backgrounds.
+
 
 ## Contrast Targets
 

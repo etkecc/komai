@@ -214,4 +214,15 @@ A pre-commit hook (`bin/prek/translations-drift.py`) re-runs `lupdate` against t
 - Translatable strings must not contain inline HTML markup with `%1` substitution (`qsTr("Read the <a href=\"%1\">guide</a>.").arg(url)`). The model frequently mangles the escaped attributes and the validator can't always catch it. Split the string into a non-HTML body and a non-HTML link CTA, then concatenate with QML-side `<a href="...">` markup — see the `RoomInfoAboutTab` and `SelectionModeHelpDialog` patterns for examples.
 - AI translations should be reviewed, especially for languages with complex grammar or honorific systems. Per-language `GUIDE.md` files can help steer the model toward the right register.
 
+### ⚠️ Pitfalls
+
+- In settings `.inc` files, mark strings with `QT_TRANSLATE_NOOP("UserSettingsModel", "...")` or `QCoreApplication::translate("UserSettingsModel", "...")`. The runtime lookup uses that context, and a bare `QT_TR_NOOP` lands in another one.
+- `lupdate` does not expand macros. A custom wrapper such as `#define TR(x) QCoreApplication::translate("Ctx", x)` hides every string from the catalogs. For free functions, declare `class Tr { Q_DECLARE_TR_FUNCTIONS(Ctx) };` and call `Tr::tr(...)`.
+- A `qsTr` disambiguation argument marks the string unfinished in every language. Use it only for short, ambiguous strings, and check the result: most languages come back unchanged from the AI pass.
+- `translations-canonicalize` cannot tell meanings apart. Run it with `--dry-run` and review each change. Where one source string has two meanings, first add a `//:` translator comment at the minority call sites, which keeps existing translations. For SAS emoji names use matrix-spec `data-definitions/sas-emoji.json`.
+- After translating a new language, audit what the validator misses: Latin and Cyrillic letters mixed in one word, forbidden alternates and formal pronouns from the language's `GUIDE.md`, and special letters such as Bulgarian `ѝ`.
+- Run `just translations-update` after clang-format has reformatted the staged C++, since moved lines re-drift the catalogs. Stash unrelated dirty files first, so their line shifts stay out of the commit.
+- While strings still change, iterate with `just build` alone. Run `translations-update` and the AI fill once, right before the commit.
+- `.qm` files are built into the binary. After any `.ts` change, run `just build` and restart Komai before checking a translation.
+
 For technical details on why the system works the way it does (XML normalization, ElementTree vs regex, the numerus pipeline), see [architecture/translations.md](../architecture/translations.md).

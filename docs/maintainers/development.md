@@ -81,6 +81,10 @@ The hook set includes formatting (`clang-format`), syntax checks (`yaml/json`), 
 
 Note: QML linting expects Qt6 `qmllint`. If unavailable, it is skipped with a message.
 
+- Format C++ with `just prek run clang-format --files <files>` or `just lint`. The hook pins clang-format 21, and a newer system `clang-format` flags code that CI accepts.
+- Do not run `cargo fmt` or `rustfmt`. The Rust crate is not rustfmt-clean, and a run rewrites over 100 files. Format Rust edits by hand.
+- Renovate regexes use RE2: no lookaround and no backreferences. `^` and `$` match the whole input unless the pattern starts with `(?m)`. A `matchStrings` that matches nothing fails silently, so check that the file is listed under the Dependency Dashboard's detected dependencies.
+
 Representative C++ test executables:
 
 - `komai_settings_storage_test`

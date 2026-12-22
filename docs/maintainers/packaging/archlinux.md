@@ -31,6 +31,8 @@ The CMake options the PKGBUILD passes are:
 - `-DMAN=ON` (build the asciidoctor manpage)
 - `-DCPM_USE_LOCAL_PACKAGES=ON` (use system `qt6keychain` and `kdsingleapplication`, listed under `depends`)
 
+The PKGBUILD runs `cmake --build build` without `-j`, because makepkg takes parallelism from `MAKEFLAGS`. To test on a machine without it, set `MAKEFLAGS=-j$(nproc)` on the command line.
+
 ## For maintainers
 
 See the [maintainer notes](../../../etc/packaging/archlinux/komai/README.md) for details on updating the PKGBUILD for new releases and differences from the official nheko package.

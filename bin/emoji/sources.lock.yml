@@ -19,7 +19,7 @@ cldr:
   # merging a bump, run `just emoji-update-lock` to re-pin them (the pipeline
   # verifies the pins and prints the actual hash on mismatch); then commit the
   # lock change.
-  version: "49.0.0"
+  version: "49.1.0"
   annotations_url: "https://registry.npmjs.org/cldr-annotations-full/-/cldr-annotations-full-{version}.tgz"
   annotations_sha256: "ce415a4898da7a4ca755437de2593863c05045fc6b1649d8da5ee05fa3bdc33b"
   derived_url: "https://registry.npmjs.org/cldr-annotations-derived-full/-/cldr-annotations-derived-full-{version}.tgz"

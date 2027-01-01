@@ -2317,8 +2317,8 @@ Se o problema persistir, você pode sair e entrar novamente, mas isso apagará o
         <location line="+2"/>
         <source>Forward %n messages</source>
         <translation>
-            <numerusform>%n mensagem encaminhada</numerusform>
-            <numerusform>%n mensagens encaminhadas</numerusform>
+            <numerusform>Encaminhar %n mensagem</numerusform>
+            <numerusform>Encaminhar %n mensagens</numerusform>
         </translation>
     </message>
     <message>
